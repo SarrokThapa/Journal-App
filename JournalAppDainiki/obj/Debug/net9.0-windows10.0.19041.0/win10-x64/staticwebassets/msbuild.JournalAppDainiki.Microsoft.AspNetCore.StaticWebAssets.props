@@ -12,12 +12,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>ujcn3bhsiy</Fingerprint>
-      <Integrity>tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk=</Integrity>
+      <Fingerprint>s1czt8j1wk</Fingerprint>
+      <Integrity>QAvublNTbK+XYHcEAU3+0ZRBMXfZvezSCE2B/C+yXn0=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>8601</FileLength>
-      <LastWriteTime>Sat, 24 Jan 2026 16:14:10 GMT</LastWriteTime>
+      <FileLength>8733</FileLength>
+      <LastWriteTime>Sun, 25 Jan 2026 04:08:40 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\bootstrap\bootstrap.min.css'))">
@@ -92,12 +92,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>8fvzbi3xiy</Fingerprint>
-      <Integrity>1GywhI70Fwt8mOBC+eovZJuqCm8yqjZhKp/K4mSkVHs=</Integrity>
+      <Fingerprint>3l7ovnt97d</Fingerprint>
+      <Integrity>Z4dgXgQyyStgK42J+3an2X3ORpe3YYzsx/EpOGIgVMM=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>35468</FileLength>
-      <LastWriteTime>Sat, 24 Jan 2026 16:27:53 GMT</LastWriteTime>
+      <FileLength>41360</FileLength>
+      <LastWriteTime>Sun, 25 Jan 2026 04:11:14 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))">

@@ -76,7 +76,14 @@
             </div>
 
             <div class="entry-content">
-                <p>@todayEntry.Content</p>
+                @if (todayEntry.IsMarkdown)
+                {
+                    @((MarkupString)Markdig.Markdown.ToHtml(todayEntry.Content))
+                }
+                else
+                {
+                    <p>@todayEntry.Content</p>
+                }
             </div>
 
             <div class="entry-footer">
