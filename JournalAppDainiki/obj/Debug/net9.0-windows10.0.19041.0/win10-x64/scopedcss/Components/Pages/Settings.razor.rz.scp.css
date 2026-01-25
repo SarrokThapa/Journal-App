@@ -1,0 +1,122 @@
+.settings-container[b-jkjf7w2e96] {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.settings-section[b-jkjf7w2e96] {
+    background: var(--bg-primary);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+}
+
+.settings-section h2[b-jkjf7w2e96] {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.setting-item[b-jkjf7w2e96] {
+    margin-bottom: 1.5rem;
+}
+
+.theme-selector[b-jkjf7w2e96] {
+    display: flex;
+    gap: 1rem;
+}
+
+.theme-btn[b-jkjf7w2e96] {
+    flex: 1;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.theme-btn.active[b-jkjf7w2e96] {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.security-options[b-jkjf7w2e96], .security-actions[b-jkjf7w2e96] {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-security[b-jkjf7w2e96], .btn-change[b-jkjf7w2e96], .btn-remove[b-jkjf7w2e96] {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-security[b-jkjf7w2e96] {
+    background: #28a745;
+    color: white;
+}
+
+.btn-change[b-jkjf7w2e96] {
+    background: #007bff;
+    color: white;
+}
+
+.btn-remove[b-jkjf7w2e96] {
+    background: #dc3545;
+    color: white;
+}
+
+.security-form[b-jkjf7w2e96] {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+}
+
+.security-status[b-jkjf7w2e96] {
+    margin-bottom: 1rem;
+}
+
+.status-badge[b-jkjf7w2e96] {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.status-badge.active[b-jkjf7w2e96] {
+    background: #d4edda;
+    color: #155724;
+}
+
+.export-form[b-jkjf7w2e96] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.date-range[b-jkjf7w2e96] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.btn-export[b-jkjf7w2e96] {
+    padding: 1rem;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.about-info[b-jkjf7w2e96] {
+    text-align: center;
+    padding: 2rem;
+}

@@ -1,0 +1,276 @@
+@page "/search"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject SearchService SearchService
+@inject ITagRepository TagRepository
+@inject NavigationManager Navigation
+
+<div class="search-container">
+    <h1>🔍 Search & Filter</h1>
+
+    <div class="search-panel">
+        <!-- Text Search -->
+        <div class="search-box">
+            <input type="text" 
+                   @bind="searchTerm" 
+                   @bind:event="oninput"
+                   placeholder="Search by title or content..." 
+                   class="search-input" />
+            <button @onclick="PerformSearch" class="btn-search">🔍 Search</button>
+        </div>
+
+        <!-- Advanced Filters -->
+        <details class="filters-section" open>
+            <summary>🎛️ Advanced Filters</summary>
+            
+            <div class="filters-grid">
+                <!-- Date Range Filter -->
+                <div class="filter-group">
+                    <h4>📅 Date Range</h4>
+                    <div class="date-range">
+                        <label>
+                            From:
+                            <input type="date" @bind="startDate" class="form-control" />
+                        </label>
+                        <label>
+                            To:
+                            <input type="date" @bind="endDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Mood Filter -->
+                <div class="filter-group">
+                    <h4>😊 Mood</h4>
+                    <div class="mood-filters">
+                        @foreach (var category in Enum.GetValues<MoodCategory>())
+                        {
+                            <label class="checkbox-label">
+                                <input type="checkbox" 
+                                       checked="@selectedMoodCategories.Contains(category)"
+                                       @onchange="e => ToggleMoodCategory(category, e.Value)" />
+                                @MoodConstants.GetMoodEmoji(category) @category
+                            </label>
+                        }
+                    </div>
+                    
+                    <!-- Specific Moods -->
+                    @if (selectedMoodCategories.Any())
+                    {
+                        <div class="specific-moods">
+                            @foreach (var mood in GetMoodsForSelectedCategories())
+                            {
+                                <label class="mood-checkbox">
+                                    <input type="checkbox"
+                                           checked="@selectedMoods.Contains(mood)"
+                                           @onchange="e => ToggleMood(mood, e.Value)" />
+                                    @mood
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Tag Filter -->
+                <div class="filter-group">
+                    <h4>🏷️ Tags</h4>
+                    <div class="tag-filters">
+                        @foreach (var tag in availableTags)
+                        {
+                            <button type="button"
+                                    class="tag-filter-btn @(selectedTags.Contains(tag.Name) ? "selected" : "")"
+                                    @onclick="() => ToggleTag(tag.Name)">
+                                @tag.Name
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button @onclick="PerformSearch" class="btn-apply">Apply Filters</button>
+                <button @onclick="ClearFilters" class="btn-clear">Clear All</button>
+            </div>
+        </details>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section">
+        <h3>Results (@results.Count)</h3>
+
+        @if (isSearching)
+        {
+            <div class="loading">Searching...</div>
+        }
+        else if (!hasSearched)
+        {
+            <div class="no-search">
+                <p>👆 Use the search box or filters above to find entries</p>
+            </div>
+        }
+        else if (!results.Any())
+        {
+            <div class="no-results">
+                <p>😔 No entries found matching your criteria</p>
+                <button @onclick="ClearFilters" class="btn-clear">Clear Filters</button>
+            </div>
+        }
+        else
+        {
+            <div class="results-list">
+                @foreach (var entry in results)
+                {
+                    <div class="result-card" @onclick="() => ViewEntry(entry.Id)">
+                        <div class="result-header">
+                            <h4>@entry.Title</h4>
+                            <span class="result-date">@entry.Date.ToString("MMM d, yyyy")</span>
+                        </div>
+                        <div class="result-meta">
+                            <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
+                                @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
+                            </span>
+                            @if (entry.EntryTags.Any())
+                            {
+                                @foreach (var tag in entry.EntryTags.Take(3))
+                                {
+                                    <span class="tag">@tag.Tag.Name</span>
+                                }
+                            }
+                        </div>
+                        <div class="result-preview">
+                            @GetPreview(entry.Content)
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private string searchTerm = "";
+    private DateTime? startDate;
+    private DateTime? endDate;
+    private List<MoodCategory> selectedMoodCategories = new();
+    private List<string> selectedMoods = new();
+    private List<string> selectedTags = new();
+    private List<Tag> availableTags = new();
+    private List<JournalEntry> results = new();
+    private bool isSearching = false;
+    private bool hasSearched = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        availableTags = await TagRepository.GetAllAsync();
+    }
+
+    private async Task PerformSearch()
+    {
+        isSearching = true;
+        hasSearched = true;
+        StateHasChanged();
+
+        results = await SearchService.AdvancedSearchAsync(
+            searchTerm: string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
+            startDate: startDate,
+            endDate: endDate,
+            moods: selectedMoods.Any() ? selectedMoods : null,
+            moodCategories: selectedMoodCategories.Any() ? selectedMoodCategories : null,
+            tags: selectedTags.Any() ? selectedTags : null
+        );
+
+        isSearching = false;
+        StateHasChanged();
+    }
+
+    private async Task ClearFilters()
+    {
+        searchTerm = "";
+        startDate = null;
+        endDate = null;
+        selectedMoodCategories.Clear();
+        selectedMoods.Clear();
+        selectedTags.Clear();
+        results.Clear();
+        hasSearched = false;
+    }
+
+    private void ToggleMoodCategory(MoodCategory category, object? isChecked)
+    {
+        if ((bool?)isChecked == true)
+        {
+            if (!selectedMoodCategories.Contains(category))
+                selectedMoodCategories.Add(category);
+        }
+        else
+        {
+            selectedMoodCategories.Remove(category);
+            // Remove specific moods from this category
+            var moodsToRemove = GetMoodsForCategory(category);
+            selectedMoods.RemoveAll(m => moodsToRemove.Contains(m));
+        }
+    }
+
+    private void ToggleMood(string mood, object? isChecked)
+    {
+        if ((bool?)isChecked == true)
+        {
+            if (!selectedMoods.Contains(mood))
+                selectedMoods.Add(mood);
+        }
+        else
+        {
+            selectedMoods.Remove(mood);
+        }
+    }
+
+    private void ToggleTag(string tag)
+    {
+        if (selectedTags.Contains(tag))
+            selectedTags.Remove(tag);
+        else
+            selectedTags.Add(tag);
+    }
+
+    private string[] GetMoodsForSelectedCategories()
+    {
+        var moods = new List<string>();
+        foreach (var category in selectedMoodCategories)
+        {
+            moods.AddRange(GetMoodsForCategory(category));
+        }
+        return moods.ToArray();
+    }
+
+    private string[] GetMoodsForCategory(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => MoodConstants.PositiveMoods,
+            MoodCategory.Neutral => MoodConstants.NeutralMoods,
+            MoodCategory.Negative => MoodConstants.NegativeMoods,
+            _ => Array.Empty<string>()
+        };
+    }
+
+    private void ViewEntry(int id)
+    {
+        Navigation.NavigateTo($"/entry/{id}");
+    }
+
+    private string GetMoodClass(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => "positive",
+            MoodCategory.Neutral => "neutral",
+            MoodCategory.Negative => "negative",
+            _ => "neutral"
+        };
+    }
+
+    private string GetPreview(string content)
+    {
+        return content.Length > 200 ? content.Substring(0, 200) + "..." : content;
+    }
+}

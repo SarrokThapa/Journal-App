@@ -3,14 +3,14 @@
     <StaticWebAssetEndpoint Include="css/app.css">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-bhCZyC/yM2\u002BDaFXr8z25\u002B5MeWfXWqMJNNA4ZLAXbjjU="}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"3376"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022bhCZyC/yM2\u002BDaFXr8z25\u002B5MeWfXWqMJNNA4ZLAXbjjU=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:21 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"8601"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:14:10 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
-    <StaticWebAssetEndpoint Include="css/app.e5tk7yf482.css">
+    <StaticWebAssetEndpoint Include="css/app.ujcn3bhsiy.css">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"e5tk7yf482"},{"Name":"integrity","Value":"sha256-bhCZyC/yM2\u002BDaFXr8z25\u002B5MeWfXWqMJNNA4ZLAXbjjU="},{"Name":"label","Value":"css/app.css"}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"3376"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022bhCZyC/yM2\u002BDaFXr8z25\u002B5MeWfXWqMJNNA4ZLAXbjjU=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:21 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"ujcn3bhsiy"},{"Name":"integrity","Value":"sha256-tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk="},{"Name":"label","Value":"css/app.css"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"8601"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:14:10 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
     <StaticWebAssetEndpoint Include="css/bootstrap/bootstrap.min.6gzpyzhau4.css">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\bootstrap\bootstrap.min.css'))</AssetFile>
@@ -36,29 +36,41 @@
       <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-gBwg2tmA0Ci2u54gMF1jNCVku6vznarkLS6D76htNNQ="}]]]></EndpointProperties>
       <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"449111"},{"Name":"Content-Type","Value":"text/plain"},{"Name":"ETag","Value":"\u0022gBwg2tmA0Ci2u54gMF1jNCVku6vznarkLS6D76htNNQ=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:21 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
-    <StaticWebAssetEndpoint Include="index.a2lc3qwdzv.html">
+    <StaticWebAssetEndpoint Include="index.28jbglfved.html">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\index.html'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"a2lc3qwdzv"},{"Name":"integrity","Value":"sha256-osA0Ub6iz\u002BVwcWA6wUbWkhSylHw/sCU/ab4g8S\u002BIjxs="},{"Name":"label","Value":"index.html"}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"867"},{"Name":"Content-Type","Value":"text/html"},{"Name":"ETag","Value":"\u0022osA0Ub6iz\u002BVwcWA6wUbWkhSylHw/sCU/ab4g8S\u002BIjxs=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:21 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"28jbglfved"},{"Name":"integrity","Value":"sha256-7pVAIKTevwaydwuS5p8UQAcG73ggcaQZxmOEqpYMQPU="},{"Name":"label","Value":"index.html"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"902"},{"Name":"Content-Type","Value":"text/html"},{"Name":"ETag","Value":"\u00227pVAIKTevwaydwuS5p8UQAcG73ggcaQZxmOEqpYMQPU=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:17:14 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
     <StaticWebAssetEndpoint Include="index.html">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\index.html'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-osA0Ub6iz\u002BVwcWA6wUbWkhSylHw/sCU/ab4g8S\u002BIjxs="}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"867"},{"Name":"Content-Type","Value":"text/html"},{"Name":"ETag","Value":"\u0022osA0Ub6iz\u002BVwcWA6wUbWkhSylHw/sCU/ab4g8S\u002BIjxs=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:21 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-7pVAIKTevwaydwuS5p8UQAcG73ggcaQZxmOEqpYMQPU="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"902"},{"Name":"Content-Type","Value":"text/html"},{"Name":"ETag","Value":"\u00227pVAIKTevwaydwuS5p8UQAcG73ggcaQZxmOEqpYMQPU=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:17:14 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
-    <StaticWebAssetEndpoint Include="JournalAppDainiki.rn5lquw5jf.styles.css">
+    <StaticWebAssetEndpoint Include="JournalAppDainiki.8fvzbi3xiy.styles.css">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"rn5lquw5jf"},{"Name":"integrity","Value":"sha256-5\u002BHwxcYFZaZxuf90uW/qJGlyuVjD/uc9s4DgGI/G7js="},{"Name":"label","Value":"JournalAppDainiki.styles.css"}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"5481"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u00225\u002BHwxcYFZaZxuf90uW/qJGlyuVjD/uc9s4DgGI/G7js=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:57 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"8fvzbi3xiy"},{"Name":"integrity","Value":"sha256-1GywhI70Fwt8mOBC\u002BeovZJuqCm8yqjZhKp/K4mSkVHs="},{"Name":"label","Value":"JournalAppDainiki.styles.css"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"35468"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u00221GywhI70Fwt8mOBC\u002BeovZJuqCm8yqjZhKp/K4mSkVHs=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:27:53 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
     <StaticWebAssetEndpoint Include="JournalAppDainiki.styles.css">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-5\u002BHwxcYFZaZxuf90uW/qJGlyuVjD/uc9s4DgGI/G7js="}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"5481"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u00225\u002BHwxcYFZaZxuf90uW/qJGlyuVjD/uc9s4DgGI/G7js=\u0022"},{"Name":"Last-Modified","Value":"Thu, 22 Jan 2026 05:14:57 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-1GywhI70Fwt8mOBC\u002BeovZJuqCm8yqjZhKp/K4mSkVHs="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"35468"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u00221GywhI70Fwt8mOBC\u002BeovZJuqCm8yqjZhKp/K4mSkVHs=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:27:53 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+    <StaticWebAssetEndpoint Include="js/app.js">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"2311"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u0022mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:10:50 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+    <StaticWebAssetEndpoint Include="js/app.pg0p0xkh41.js">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"pg0p0xkh41"},{"Name":"integrity","Value":"sha256-mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI="},{"Name":"label","Value":"js/app.js"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"2311"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u0022mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI=\u0022"},{"Name":"Last-Modified","Value":"Sat, 24 Jan 2026 16:10:50 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
   </ItemGroup>
 </Project>

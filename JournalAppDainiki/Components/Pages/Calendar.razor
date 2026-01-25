@@ -1,0 +1,223 @@
+@page "/calendar"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject JournalService JournalService
+@inject NavigationManager Navigation
+
+<div class="calendar-container">
+    <h1>📅 Calendar View</h1>
+
+    <div class="calendar-controls">
+        <button @onclick="PreviousMonth" class="btn-nav">◀ Previous</button>
+        <h2>@currentMonth.ToString("MMMM yyyy")</h2>
+        <button @onclick="NextMonth" class="btn-nav" disabled="@IsCurrentMonth()">Next ▶</button>
+    </div>
+
+    <div class="calendar-grid">
+        <!-- Day Headers -->
+        @foreach (var day in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+        {
+            <div class="day-header">@day</div>
+        }
+
+        <!-- Calendar Days -->
+        @foreach (var day in calendarDays)
+        {
+            <div class="calendar-day @GetDayClass(day)" @onclick="() => SelectDate(day)">
+                <div class="day-number">@day.Day</div>
+                @if (HasEntry(day))
+                {
+                    <div class="entry-indicator @GetMoodClass(day)">
+                        @GetMoodEmoji(day)
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @if (selectedEntry != null)
+    {
+        <div class="entry-preview">
+            <div class="preview-header">
+                <h3>@selectedEntry.Date.ToString("MMMM d, yyyy")</h3>
+                <button @onclick="ClosePreview" class="btn-close">✕</button>
+            </div>
+            <h4>@selectedEntry.Title</h4>
+            <div class="preview-meta">
+                <span class="mood-badge @GetMoodClass(selectedEntry.MoodCategory)">
+                    @MoodConstants.GetMoodEmoji(selectedEntry.MoodCategory) @selectedEntry.PrimaryMood
+                </span>
+            </div>
+            <div class="preview-content">
+                @if (selectedEntry.IsMarkdown)
+                {
+                    @((MarkupString)Markdig.Markdown.ToHtml(selectedEntry.Content.Length > 300 ? selectedEntry.Content.Substring(0, 300) + "..." : selectedEntry.Content))
+                }
+                else
+                {
+                    <p>@(selectedEntry.Content.Length > 300 ? selectedEntry.Content.Substring(0, 300) + "..." : selectedEntry.Content)</p>
+                }
+            </div>
+            <div class="preview-actions">
+                <button @onclick="() => ViewFullEntry(selectedEntry.Id)" class="btn-view">📖 View Full Entry</button>
+                <button @onclick="() => EditEntry(selectedEntry.Id)" class="btn-edit">✏️ Edit</button>
+            </div>
+        </div>
+    }
+
+    <!-- Legend -->
+    <div class="calendar-legend">
+        <h4>Legend:</h4>
+        <div class="legend-items">
+            <div class="legend-item">
+                <span class="indicator positive">😊</span>
+                <span>Positive Mood</span>
+            </div>
+            <div class="legend-item">
+                <span class="indicator neutral">😐</span>
+                <span>Neutral Mood</span>
+            </div>
+            <div class="legend-item">
+                <span class="indicator negative">😔</span>
+                <span>Negative Mood</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private List<DateTime> calendarDays = new();
+    private List<JournalEntry> monthEntries = new();
+    private JournalEntry? selectedEntry;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMonth();
+    }
+
+    private async Task LoadMonth()
+    {
+        // Generate calendar days
+        calendarDays.Clear();
+        var firstDay = new DateTime(currentMonth.Year, currentMonth.Month, 1);
+        var lastDay = firstDay.AddMonths(1).AddDays(-1);
+        
+        // Add previous month days to fill first week
+        var startDay = firstDay;
+        while (startDay.DayOfWeek != DayOfWeek.Sunday)
+        {
+            startDay = startDay.AddDays(-1);
+        }
+
+        // Add days until we fill complete weeks
+        var endDay = lastDay;
+        while (endDay.DayOfWeek != DayOfWeek.Saturday)
+        {
+            endDay = endDay.AddDays(1);
+        }
+
+        for (var day = startDay; day <= endDay; day = day.AddDays(1))
+        {
+            calendarDays.Add(day);
+        }
+
+        // Load entries for this month
+        monthEntries = await JournalService.GetAllEntriesAsync();
+        monthEntries = monthEntries.Where(e => 
+            e.Date.Year == currentMonth.Year && 
+            e.Date.Month == currentMonth.Month
+        ).ToList();
+    }
+
+    private void PreviousMonth()
+    {
+        currentMonth = currentMonth.AddMonths(-1);
+        selectedEntry = null;
+        InvokeAsync(LoadMonth);
+    }
+
+    private void NextMonth()
+    {
+        if (!IsCurrentMonth())
+        {
+            currentMonth = currentMonth.AddMonths(1);
+            selectedEntry = null;
+            InvokeAsync(LoadMonth);
+        }
+    }
+
+    private bool IsCurrentMonth()
+    {
+        return currentMonth.Year == DateTime.Today.Year && currentMonth.Month == DateTime.Today.Month;
+    }
+
+    private async Task SelectDate(DateTime date)
+    {
+        if (date.Month != currentMonth.Month) return;
+        
+        selectedEntry = monthEntries.FirstOrDefault(e => e.Date.Date == date.Date);
+    }
+
+    private void ClosePreview()
+    {
+        selectedEntry = null;
+    }
+
+    private void ViewFullEntry(int id)
+    {
+        Navigation.NavigateTo($"/entry/{id}");
+    }
+
+    private void EditEntry(int id)
+    {
+        Navigation.NavigateTo($"/entry/{id}");
+    }
+
+    private string GetDayClass(DateTime day)
+    {
+        var classes = new List<string>();
+        
+        if (day.Month != currentMonth.Month)
+            classes.Add("other-month");
+        
+        if (day.Date == DateTime.Today)
+            classes.Add("today");
+        
+        if (HasEntry(day))
+            classes.Add("has-entry");
+        
+        if (selectedEntry?.Date.Date == day.Date)
+            classes.Add("selected");
+
+        return string.Join(" ", classes);
+    }
+
+    private bool HasEntry(DateTime day)
+    {
+        return monthEntries.Any(e => e.Date.Date == day.Date);
+    }
+
+    private string GetMoodClass(DateTime day)
+    {
+        var entry = monthEntries.FirstOrDefault(e => e.Date.Date == day.Date);
+        return GetMoodClass(entry?.MoodCategory ?? MoodCategory.Neutral);
+    }
+
+    private string GetMoodClass(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => "positive",
+            MoodCategory.Neutral => "neutral",
+            MoodCategory.Negative => "negative",
+            _ => "neutral"
+        };
+    }
+
+    private string GetMoodEmoji(DateTime day)
+    {
+        var entry = monthEntries.FirstOrDefault(e => e.Date.Date == day.Date);
+        return entry != null ? MoodConstants.GetMoodEmoji(entry.MoodCategory) : "";
+    }
+}

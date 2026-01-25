@@ -12,12 +12,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>e5tk7yf482</Fingerprint>
-      <Integrity>bhCZyC/yM2+DaFXr8z25+5MeWfXWqMJNNA4ZLAXbjjU=</Integrity>
+      <Fingerprint>ujcn3bhsiy</Fingerprint>
+      <Integrity>tmG0JRpJO3WO0QNDb1/U2MXwecawSQG8cvnAlCuI3Yk=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>3376</FileLength>
-      <LastWriteTime>Thu, 22 Jan 2026 05:14:21 GMT</LastWriteTime>
+      <FileLength>8601</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 16:14:10 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\bootstrap\bootstrap.min.css'))">
@@ -72,12 +72,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>a2lc3qwdzv</Fingerprint>
-      <Integrity>osA0Ub6iz+VwcWA6wUbWkhSylHw/sCU/ab4g8S+Ijxs=</Integrity>
+      <Fingerprint>28jbglfved</Fingerprint>
+      <Integrity>7pVAIKTevwaydwuS5p8UQAcG73ggcaQZxmOEqpYMQPU=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>867</FileLength>
-      <LastWriteTime>Thu, 22 Jan 2026 05:14:21 GMT</LastWriteTime>
+      <FileLength>902</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 16:17:14 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\index.html'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))">
@@ -92,13 +92,33 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>rn5lquw5jf</Fingerprint>
-      <Integrity>5+HwxcYFZaZxuf90uW/qJGlyuVjD/uc9s4DgGI/G7js=</Integrity>
+      <Fingerprint>8fvzbi3xiy</Fingerprint>
+      <Integrity>1GywhI70Fwt8mOBC+eovZJuqCm8yqjZhKp/K4mSkVHs=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>5481</FileLength>
-      <LastWriteTime>Thu, 22 Jan 2026 05:14:57 GMT</LastWriteTime>
+      <FileLength>35468</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 16:27:53 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))">
+      <SourceType>Package</SourceType>
+      <SourceId>JournalAppDainiki</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>/</BasePath>
+      <RelativePath>js/app.js</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>pg0p0xkh41</Fingerprint>
+      <Integrity>mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <FileLength>2311</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 16:10:50 GMT</LastWriteTime>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))</OriginalItemSpec>
     </StaticWebAsset>
   </ItemGroup>
 </Project>

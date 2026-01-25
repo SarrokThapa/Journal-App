@@ -1,0 +1,276 @@
+@page "/dashboard"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject AnalyticsService AnalyticsService
+@inject StreakService StreakService
+
+<div class="dashboard-container">
+    <h1>📊 Dashboard & Analytics</h1>
+
+    <!-- Date Range Filter -->
+    <div class="filter-section">
+        <h3>Filter by Date Range</h3>
+        <div class="date-filters">
+            <label>
+                Start Date:
+                <input type="date" @bind="startDate" @bind:event="oninput" />
+            </label>
+            <label>
+                End Date:
+                <input type="date" @bind="endDate" @bind:event="oninput" />
+            </label>
+            <button @onclick="LoadAnalytics" class="btn-primary">Apply Filter</button>
+            <button @onclick="ClearFilter" class="btn-secondary">Clear Filter</button>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading">
+            <p>Loading analytics...</p>
+        </div>
+    }
+    else
+    {
+        <!-- Streak Stats -->
+        <div class="stats-grid">
+            <div class="stat-card streak">
+                <h3>🔥 Current Streak</h3>
+                <p class="stat-value">@streakStats.CurrentStreak</p>
+                <p class="stat-label">consecutive days</p>
+            </div>
+
+            <div class="stat-card longest-streak">
+                <h3>🏆 Longest Streak</h3>
+                <p class="stat-value">@streakStats.LongestStreak</p>
+                <p class="stat-label">days achieved</p>
+            </div>
+
+            <div class="stat-card missed-days">
+                <h3>📅 Missed Days</h3>
+                <p class="stat-value">@streakStats.MissedDaysCount</p>
+                <p class="stat-label">last 30 days</p>
+            </div>
+
+            <div class="stat-card total-entries">
+                <h3>📝 Total Entries</h3>
+                <p class="stat-value">@totalEntries</p>
+                <p class="stat-label">journal entries</p>
+            </div>
+        </div>
+
+        <!-- Mood Analytics -->
+        <div class="analytics-section">
+            <h2>😊 Mood Analytics</h2>
+            
+            <div class="charts-grid">
+                <!-- Mood Distribution Chart -->
+                <div class="chart-card">
+                    <h3>Mood Distribution</h3>
+                    @if (moodDistribution.Any())
+                    {
+                        <div class="mood-distribution">
+                            @foreach (var mood in moodDistribution)
+                            {
+                                <div class="mood-bar">
+                                    <span class="mood-label">
+                                        @MoodConstants.GetMoodEmoji(mood.Key) @mood.Key
+                                    </span>
+                                    <div class="bar-container">
+                                        <div class="bar @GetMoodClass(mood.Key)" 
+                                             style="width: @mood.Value%">
+                                        </div>
+                                        <span class="percentage">@mood.Value.ToString("F1")%</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-data">No mood data available</p>
+                    }
+                </div>
+
+                <!-- Most Frequent Mood -->
+                <div class="chart-card">
+                    <h3>Most Frequent Mood</h3>
+                    @if (!string.IsNullOrEmpty(mostFrequentMood))
+                    {
+                        <div class="frequent-mood">
+                            <span class="mood-icon">
+                                @MoodConstants.GetMoodEmoji(MoodConstants.GetMoodCategory(mostFrequentMood))
+                            </span>
+                            <span class="mood-name">@mostFrequentMood</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-data">No mood data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag Analytics -->
+        <div class="analytics-section">
+            <h2>🏷️ Tag Analytics</h2>
+            
+            <div class="charts-grid">
+                <!-- Most Used Tags -->
+                <div class="chart-card">
+                    <h3>Most Used Tags (Top 10)</h3>
+                    @if (mostUsedTags.Any())
+                    {
+                        <div class="tag-chart">
+                            @foreach (var tag in mostUsedTags)
+                            {
+                                <div class="tag-bar">
+                                    <span class="tag-label">@tag.Key</span>
+                                    <div class="bar-container">
+                                        <div class="bar tag-bar-fill" 
+                                             style="width: @((double)tag.Value / mostUsedTags.First().Value * 100)%">
+                                        </div>
+                                        <span class="count">@tag.Value</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-data">No tag data available</p>
+                    }
+                </div>
+
+                <!-- Tag Breakdown -->
+                <div class="chart-card">
+                    <h3>Tag Breakdown</h3>
+                    @if (tagBreakdown.Any())
+                    {
+                        <div class="tag-breakdown">
+                            @foreach (var tag in tagBreakdown.Take(10))
+                            {
+                                <div class="breakdown-item">
+                                    <span class="tag-name">@tag.Key</span>
+                                    <span class="tag-percentage">@tag.Value.ToString("F1")%</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-data">No tag data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Count Trends -->
+        <div class="analytics-section">
+            <h2>✍️ Writing Analytics</h2>
+            
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Average Word Count</h3>
+                    <div class="stat-display">
+                        <p class="large-stat">@averageWordCount.ToString("F0")</p>
+                        <p class="stat-sublabel">words per entry</p>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3>Word Count Trends</h3>
+                    @if (wordCountTrends.Any())
+                    {
+                        <div class="word-count-chart">
+                            @foreach (var trend in wordCountTrends.TakeLast(30))
+                            {
+                                <div class="trend-item">
+                                    <span class="trend-date">@trend.Key.ToString("MMM dd")</span>
+                                    <div class="bar-container">
+                                        <div class="bar word-bar" 
+                                             style="width: @((double)trend.Value / wordCountTrends.Max(t => t.Value) * 100)%">
+                                        </div>
+                                        <span class="count">@trend.Value</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-data">No word count data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private DateTime? startDate;
+    private DateTime? endDate;
+    private bool isLoading = true;
+
+    // Analytics data
+    private StreakStats streakStats = new();
+    private int totalEntries;
+    private Dictionary<MoodCategory, double> moodDistribution = new();
+    private string? mostFrequentMood;
+    private Dictionary<string, int> mostUsedTags = new();
+    private Dictionary<string, double> tagBreakdown = new();
+    private Dictionary<DateTime, int> wordCountTrends = new();
+    private double averageWordCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAnalytics();
+    }
+
+    private async Task LoadAnalytics()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            // Load all analytics data
+            streakStats = await StreakService.GetStreakStatsAsync();
+            totalEntries = await AnalyticsService.GetTotalEntriesAsync(startDate, endDate);
+            moodDistribution = await AnalyticsService.GetMoodDistributionAsync(startDate, endDate);
+            mostFrequentMood = await AnalyticsService.GetMostFrequentMoodAsync(startDate, endDate);
+            mostUsedTags = await AnalyticsService.GetMostUsedTagsAsync(10, startDate, endDate);
+            tagBreakdown = await AnalyticsService.GetTagBreakdownAsync(startDate, endDate);
+            wordCountTrends = await AnalyticsService.GetWordCountTrendsAsync(startDate, endDate);
+            averageWordCount = await AnalyticsService.GetAverageWordCountAsync(startDate, endDate);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading analytics: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ClearFilter()
+    {
+        startDate = null;
+        endDate = null;
+        await LoadAnalytics();
+    }
+
+    private string GetMoodClass(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => "positive",
+            MoodCategory.Neutral => "neutral",
+            MoodCategory.Negative => "negative",
+            _ => "neutral"
+        };
+    }
+}

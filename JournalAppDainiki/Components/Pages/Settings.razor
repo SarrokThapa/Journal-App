@@ -1,0 +1,328 @@
+@page "/settings"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject ThemeService ThemeService
+@inject SecurityService SecurityService
+@inject ExportService ExportService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="settings-container">
+    <h1>⚙️ Settings</h1>
+
+    <!-- Theme Settings -->
+    <div class="settings-section">
+        <h2>🎨 Appearance</h2>
+        <div class="setting-item">
+            <label>Theme</label>
+            <div class="theme-selector">
+                @foreach (var theme in Enum.GetValues<ThemeMode>())
+                {
+                    <button class="theme-btn @(currentTheme == theme ? "active" : "")"
+                            @onclick="() => ChangeTheme(theme)">
+                        @ThemeService.GetThemeDisplayName(theme)
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div class="settings-section">
+        <h2>🔒 Security & Privacy</h2>
+        
+        @if (!isSecurityEnabled)
+        {
+            <div class="setting-item">
+                <p>Protect your journal with a password or PIN</p>
+                <div class="security-options">
+                    <button @onclick="() => ShowSecuritySetup(SecurityType.Password)" class="btn-security">
+                        🔑 Set Password
+                    </button>
+                    <button @onclick="() => ShowSecuritySetup(SecurityType.Pin)" class="btn-security">
+                        🔢 Set PIN
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="setting-item">
+                <div class="security-status">
+                    <span class="status-badge active">
+                        🔒 Protection Active (@securityType)
+                    </span>
+                </div>
+                <div class="security-actions">
+                    <button @onclick="ChangePassword" class="btn-change">
+                        Change @securityType
+                    </button>
+                    <button @onclick="RemoveSecurity" class="btn-remove">
+                        Remove Protection
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (showSecurityForm)
+        {
+            <div class="security-form">
+                <h3>@(isChangingSecurity ? "Change" : "Set") @newSecurityType</h3>
+                
+                @if (isChangingSecurity)
+                {
+                    <div class="form-group">
+                        <label>Current @securityType</label>
+                        <input type="@(securityType == SecurityType.Password ? "password" : "number")"
+                               @bind="currentPassword"
+                               class="form-control"
+                               placeholder="@(securityType == SecurityType.Password ? "Enter current password" : "Enter current PIN")" />
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label>New @newSecurityType</label>
+                    <input type="@(newSecurityType == SecurityType.Password ? "password" : "number")"
+                           @bind="newPassword"
+                           class="form-control"
+                           placeholder="@(newSecurityType == SecurityType.Password ? "Enter password" : "Enter 4-digit PIN")"
+                           maxlength="@(newSecurityType == SecurityType.Pin ? "4" : "")" />
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm @newSecurityType</label>
+                    <input type="@(newSecurityType == SecurityType.Password ? "password" : "number")"
+                           @bind="confirmPassword"
+                           class="form-control"
+                           placeholder="@(newSecurityType == SecurityType.Password ? "Confirm password" : "Confirm PIN")"
+                           maxlength="@(newSecurityType == SecurityType.Pin ? "4" : "")" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(securityMessage))
+                {
+                    <div class="message @(isSecurityError ? "error" : "success")">
+                        @securityMessage
+                    </div>
+                }
+
+                <div class="form-actions">
+                    <button @onclick="SaveSecurity" class="btn-save">Save</button>
+                    <button @onclick="CancelSecurity" class="btn-cancel">Cancel</button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Export Settings -->
+    <div class="settings-section">
+        <h2>📤 Export</h2>
+        <div class="setting-item">
+            <p>Export your journal entries as PDF</p>
+            <div class="export-form">
+                <div class="date-range">
+                    <label>
+                        From:
+                        <input type="date" @bind="exportStartDate" class="form-control" />
+                    </label>
+                    <label>
+                        To:
+                        <input type="date" @bind="exportEndDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </label>
+                </div>
+                <button @onclick="ExportToPDF" class="btn-export" disabled="@isExporting">
+                    @(isExporting ? "Exporting..." : "📄 Export to PDF")
+                </button>
+                @if (!string.IsNullOrEmpty(exportMessage))
+                {
+                    <div class="message success">@exportMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-section">
+        <h2>ℹ️ About</h2>
+        <div class="about-info">
+            <p><strong>Dainiki</strong> - Your Personal Journal</p>
+            <p>Version 1.0.0</p>
+            <p>Made with ❤️ using .NET MAUI Blazor</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ThemeMode currentTheme;
+    private bool isSecurityEnabled;
+    private SecurityType securityType;
+    private bool showSecurityForm = false;
+    private bool isChangingSecurity = false;
+    private SecurityType newSecurityType;
+    private string currentPassword = "";
+    private string newPassword = "";
+    private string confirmPassword = "";
+    private string securityMessage = "";
+    private bool isSecurityError = false;
+    
+    private DateTime exportStartDate = DateTime.Today.AddMonths(-1);
+    private DateTime exportEndDate = DateTime.Today;
+    private bool isExporting = false;
+    private string exportMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSettings();
+    }
+
+    private async Task LoadSettings()
+    {
+        currentTheme = ThemeService.CurrentTheme;
+        isSecurityEnabled = await SecurityService.IsSecurityEnabledAsync();
+        securityType = await SecurityService.GetSecurityTypeAsync();
+    }
+
+    private async Task ChangeTheme(ThemeMode theme)
+    {
+        await ThemeService.SetThemeAsync(theme);
+        currentTheme = theme;
+    }
+
+    private void ShowSecuritySetup(SecurityType type)
+    {
+        newSecurityType = type;
+        showSecurityForm = true;
+        isChangingSecurity = false;
+        ClearSecurityForm();
+    }
+
+    private void ChangePassword()
+    {
+        newSecurityType = securityType;
+        showSecurityForm = true;
+        isChangingSecurity = true;
+        ClearSecurityForm();
+    }
+
+    private async Task SaveSecurity()
+    {
+        securityMessage = "";
+        isSecurityError = false;
+
+        // Validation
+        if (string.IsNullOrWhiteSpace(newPassword))
+        {
+            securityMessage = $"Please enter a {newSecurityType}";
+            isSecurityError = true;
+            return;
+        }
+
+        if (newPassword != confirmPassword)
+        {
+            securityMessage = $"{newSecurityType} does not match";
+            isSecurityError = true;
+            return;
+        }
+
+        if (newSecurityType == SecurityType.Pin && newPassword.Length != 4)
+        {
+            securityMessage = "PIN must be exactly 4 digits";
+            isSecurityError = true;
+            return;
+        }
+
+        bool success = false;
+
+        if (isChangingSecurity)
+        {
+            // Change existing security
+            if (securityType == SecurityType.Password)
+                success = await SecurityService.ChangePasswordAsync(currentPassword, newPassword);
+            else
+                success = await SecurityService.ChangePinAsync(currentPassword, newPassword);
+        }
+        else
+        {
+            // Set new security
+            if (newSecurityType == SecurityType.Password)
+                success = await SecurityService.SetPasswordAsync(newPassword);
+            else
+                success = await SecurityService.SetPinAsync(newPassword);
+        }
+
+        if (success)
+        {
+            securityMessage = $"{newSecurityType} {(isChangingSecurity ? "changed" : "set")} successfully!";
+            isSecurityError = false;
+            await Task.Delay(1500);
+            showSecurityForm = false;
+            await LoadSettings();
+        }
+        else
+        {
+            securityMessage = isChangingSecurity 
+                ? $"Current {securityType} is incorrect" 
+                : "Failed to set security";
+            isSecurityError = true;
+        }
+    }
+
+    private async Task RemoveSecurity()
+    {
+        var password = await JSRuntime.InvokeAsync<string>("prompt", $"Enter your {securityType} to remove protection:");
+        if (!string.IsNullOrEmpty(password))
+        {
+            var success = await SecurityService.RemoveSecurityAsync(password);
+            if (success)
+            {
+                await LoadSettings();
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Incorrect password/PIN");
+            }
+        }
+    }
+
+    private void CancelSecurity()
+    {
+        showSecurityForm = false;
+        ClearSecurityForm();
+    }
+
+    private void ClearSecurityForm()
+    {
+        currentPassword = "";
+        newPassword = "";
+        confirmPassword = "";
+        securityMessage = "";
+        isSecurityError = false;
+    }
+
+    private async Task ExportToPDF()
+    {
+        if (exportStartDate > exportEndDate)
+        {
+            exportMessage = "Start date must be before end date";
+            return;
+        }
+
+        isExporting = true;
+        exportMessage = "";
+        StateHasChanged();
+
+        try
+        {
+            var filePath = await ExportService.SavePdfAsync(exportStartDate, exportEndDate);
+            exportMessage = $"✅ Exported successfully to: {filePath}";
+        }
+        catch (Exception ex)
+        {
+            exportMessage = $"❌ Export failed: {ex.Message}";
+        }
+        finally
+        {
+            isExporting = false;
+            StateHasChanged();
+        }
+    }
+}

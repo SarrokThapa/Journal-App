@@ -1,0 +1,344 @@
+@page "/entry/{EntryId:int?}"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject JournalService JournalService
+@inject ITagRepository TagRepository
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="editor-container">
+    <div class="editor-header">
+        <h1>@(IsEditMode ? "✏️ Edit Entry" : "📝 New Entry")</h1>
+        <button @onclick="Cancel" class="btn-cancel">❌ Cancel</button>
+    </div>
+
+    <div class="editor-form">
+        <!-- Date Selector -->
+        <div class="form-group">
+            <label>📅 Date</label>
+            <input type="date" @bind="entryDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+            <label>📌 Title</label>
+            <input type="text" @bind="title" class="form-control" placeholder="Give your entry a title..." />
+        </div>
+
+        <!-- Mood Selection -->
+        <div class="form-group">
+            <label>😊 Primary Mood <span class="required">*</span></label>
+            <div class="mood-selector">
+                @foreach (var category in new[] { MoodCategory.Positive, MoodCategory.Neutral, MoodCategory.Negative })
+                {
+                    <div class="mood-category">
+                        <h4>@MoodConstants.GetMoodEmoji(category) @category</h4>
+                        <div class="mood-options">
+                            @foreach (var mood in GetMoodsForCategory(category))
+                            {
+                                <button type="button" 
+                                        class="mood-btn @(primaryMood == mood ? "selected" : "")"
+                                        @onclick="() => primaryMood = mood">
+                                    @mood
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Secondary Moods -->
+        <div class="form-group">
+            <label>😌 Secondary Moods (Optional, max 2)</label>
+            <div class="secondary-moods">
+                <select @bind="secondaryMood1" class="form-control">
+                    <option value="">-- Select --</option>
+                    @foreach (var mood in MoodConstants.GetAllMoods())
+                    {
+                        @if (mood != primaryMood && mood != secondaryMood2)
+                        {
+                            <option value="@mood">@mood</option>
+                        }
+                    }
+                </select>
+                <select @bind="secondaryMood2" class="form-control">
+                    <option value="">-- Select --</option>
+                    @foreach (var mood in MoodConstants.GetAllMoods())
+                    {
+                        @if (mood != primaryMood && mood != secondaryMood1)
+                        {
+                            <option value="@mood">@mood</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label>📂 Category (Optional)</label>
+            <input type="text" @bind="category" class="form-control" placeholder="e.g., Personal, Work, Travel" />
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+            <label>🏷️ Tags</label>
+            <div class="tag-input-container">
+                <input type="text" 
+                       @bind="newTagInput" 
+                       @onkeypress="HandleTagKeyPress"
+                       class="form-control" 
+                       placeholder="Type and press Enter to add tags..." />
+                <button type="button" @onclick="AddCustomTag" class="btn-add-tag">+ Add</button>
+            </div>
+            
+            <!-- Selected Tags -->
+            @if (selectedTags.Any())
+            {
+                <div class="selected-tags">
+                    @foreach (var tag in selectedTags)
+                    {
+                        <span class="tag-chip">
+                            @tag
+                            <button type="button" @onclick="() => RemoveTag(tag)" class="remove-tag">×</button>
+                        </span>
+                    }
+                </div>
+            }
+
+            <!-- Prebuilt Tags -->
+            <details class="prebuilt-tags-section">
+                <summary>Choose from pre-built tags</summary>
+                <div class="prebuilt-tags">
+                    @foreach (var tag in PrebuiltTags.Tags)
+                    {
+                        <button type="button" 
+                                class="tag-btn @(selectedTags.Contains(tag) ? "selected" : "")"
+                                @onclick="() => ToggleTag(tag)">
+                            @tag
+                        </button>
+                    }
+                </div>
+            </details>
+        </div>
+
+        <!-- Content Editor -->
+        <div class="form-group">
+            <label>✍️ Content</label>
+            <div class="editor-toolbar">
+                <button type="button" @onclick='() => InsertMarkdown("**", "**")' title="Bold">
+                    <strong>B</strong>
+                </button>
+                <button type="button" @onclick='() => InsertMarkdown("*", "*")' title="Italic">
+                    <em>I</em>
+                </button>
+                <button type="button" @onclick='() => InsertMarkdown("## ", "")' title="Heading">
+                    H
+                </button>
+                <button type="button" @onclick='() => InsertMarkdown("- ", "")' title="List">
+                    ≡
+                </button>
+                <button type="button" @onclick='() => InsertMarkdown("[](url)", "")' title="Link">
+                    🔗
+                </button>
+                <label class="toggle-markdown">
+                    <input type="checkbox" @bind="isMarkdown" />
+                    Markdown Mode
+                </label>
+            </div>
+            <textarea @ref="contentTextArea"
+                      @bind="content" 
+                      class="form-control content-editor" 
+                      rows="15" 
+                      placeholder="Write your thoughts here..."></textarea>
+            
+            @if (isMarkdown && !string.IsNullOrWhiteSpace(content))
+            {
+                <div class="markdown-preview">
+                    <h4>Preview:</h4>
+                    <div class="preview-content">
+                        @((MarkupString)Markdig.Markdown.ToHtml(content))
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Word Count -->
+        <div class="word-count">
+            📝 @GetWordCount() words
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+            <button @onclick="SaveEntry" class="btn-save" disabled="@(!IsValid())">
+                💾 @(IsEditMode ? "Update Entry" : "Save Entry")
+            </button>
+            <button @onclick="Cancel" class="btn-cancel">Cancel</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-message">⚠️ @errorMessage</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int? EntryId { get; set; }
+
+    private bool IsEditMode => EntryId.HasValue;
+    
+    private ElementReference contentTextArea;
+    private DateTime entryDate = DateTime.Today;
+    private string title = "";
+    private string content = "";
+    private string primaryMood = "";
+    private string secondaryMood1 = "";
+    private string secondaryMood2 = "";
+    private string category = "";
+    private bool isMarkdown = true;
+    private List<string> selectedTags = new();
+    private string newTagInput = "";
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsEditMode && EntryId.HasValue)
+        {
+            await LoadEntry();
+        }
+    }
+
+    private async Task LoadEntry()
+    {
+        var entry = await JournalService.GetEntryByIdAsync(EntryId!.Value);
+        if (entry != null)
+        {
+            entryDate = entry.Date;
+            title = entry.Title;
+            content = entry.Content;
+            primaryMood = entry.PrimaryMood;
+            secondaryMood1 = entry.SecondaryMood1 ?? "";
+            secondaryMood2 = entry.SecondaryMood2 ?? "";
+            category = entry.Category ?? "";
+            isMarkdown = entry.IsMarkdown;
+            selectedTags = entry.EntryTags.Select(et => et.Tag.Name).ToList();
+        }
+    }
+
+    private async Task SaveEntry()
+    {
+        errorMessage = "";
+
+        try
+        {
+            if (IsEditMode && EntryId.HasValue)
+            {
+                // Update existing entry
+                var entry = await JournalService.GetEntryByIdAsync(EntryId.Value);
+                if (entry != null)
+                {
+                    entry.Date = entryDate;
+                    entry.Title = title;
+                    entry.Content = content;
+                    entry.PrimaryMood = primaryMood;
+                    entry.SecondaryMood1 = string.IsNullOrWhiteSpace(secondaryMood1) ? null : secondaryMood1;
+                    entry.SecondaryMood2 = string.IsNullOrWhiteSpace(secondaryMood2) ? null : secondaryMood2;
+                    entry.Category = string.IsNullOrWhiteSpace(category) ? null : category;
+                    entry.IsMarkdown = isMarkdown;
+
+                    await JournalService.UpdateEntryAsync(entry, selectedTags);
+                }
+            }
+            else
+            {
+                // Create new entry
+                var entry = new JournalEntry
+                {
+                    Date = entryDate,
+                    Title = title,
+                    Content = content,
+                    PrimaryMood = primaryMood,
+                    SecondaryMood1 = string.IsNullOrWhiteSpace(secondaryMood1) ? null : secondaryMood1,
+                    SecondaryMood2 = string.IsNullOrWhiteSpace(secondaryMood2) ? null : secondaryMood2,
+                    Category = string.IsNullOrWhiteSpace(category) ? null : category,
+                    IsMarkdown = isMarkdown
+                };
+
+                await JournalService.CreateEntryAsync(entry, selectedTags);
+            }
+
+            Navigation.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    private bool IsValid()
+    {
+        return !string.IsNullOrWhiteSpace(title) && 
+               !string.IsNullOrWhiteSpace(content) && 
+               !string.IsNullOrWhiteSpace(primaryMood);
+    }
+
+    private string[] GetMoodsForCategory(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => MoodConstants.PositiveMoods,
+            MoodCategory.Neutral => MoodConstants.NeutralMoods,
+            MoodCategory.Negative => MoodConstants.NegativeMoods,
+            _ => Array.Empty<string>()
+        };
+    }
+
+    private void ToggleTag(string tag)
+    {
+        if (selectedTags.Contains(tag))
+            selectedTags.Remove(tag);
+        else
+            selectedTags.Add(tag);
+    }
+
+    private void AddCustomTag()
+    {
+        if (!string.IsNullOrWhiteSpace(newTagInput) && !selectedTags.Contains(newTagInput))
+        {
+            selectedTags.Add(newTagInput.Trim());
+            newTagInput = "";
+        }
+    }
+
+    private void RemoveTag(string tag)
+    {
+        selectedTags.Remove(tag);
+    }
+
+    private async Task HandleTagKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddCustomTag();
+        }
+    }
+
+    private async Task InsertMarkdown(string before, string after)
+    {
+        await JSRuntime.InvokeVoidAsync("insertMarkdown", contentTextArea, before, after);
+    }
+
+    private int GetWordCount()
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return 0;
+        return content.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
+    }
+}

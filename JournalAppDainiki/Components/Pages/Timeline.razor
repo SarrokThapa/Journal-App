@@ -1,0 +1,196 @@
+@page "/timeline"
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@inject JournalService JournalService
+@inject NavigationManager Navigation
+
+<div class="timeline-container">
+    <h1>📜 Journal Timeline</h1>
+
+    <div class="timeline-controls">
+        <div class="per-page-selector">
+            <label>Show:</label>
+            <select @bind="entriesPerPage" @bind:after="LoadEntries">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+            <span>per page</span>
+        </div>
+        <div class="total-count">
+            Total: @totalEntries entries
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading">Loading entries...</div>
+    }
+    else if (!entries.Any())
+    {
+        <div class="no-entries">
+            <p>📭 No journal entries yet</p>
+            <button @onclick='() => Navigation.NavigateTo("/entry")' class="btn-create">
+                Create First Entry
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="entries-list">
+            @foreach (var entry in entries)
+            {
+                <div class="entry-card" @onclick="() => ViewEntry(entry.Id)">
+                    <div class="entry-card-header">
+                        <div class="entry-date">
+                            <div class="date-day">@entry.Date.Day</div>
+                            <div class="date-month">@entry.Date.ToString("MMM")</div>
+                            <div class="date-year">@entry.Date.Year</div>
+                        </div>
+                        <div class="entry-info">
+                            <h3>@entry.Title</h3>
+                            <div class="entry-meta">
+                                <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
+                                    @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
+                                </span>
+                                @if (entry.EntryTags.Any())
+                                {
+                                    <span class="tag-count">🏷️ @entry.EntryTags.Count tags</span>
+                                }
+                                <span class="word-count">📝 @entry.WordCount words</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="entry-preview">
+                        @{
+                            var preview = entry.Content.Length > 150 
+                                ? entry.Content.Substring(0, 150) + "..." 
+                                : entry.Content;
+                        }
+                        @preview
+                    </div>
+                    @if (entry.EntryTags.Any())
+                    {
+                        <div class="entry-tags">
+                            @foreach (var tag in entry.EntryTags.Take(5))
+                            {
+                                <span class="tag">@tag.Tag.Name</span>
+                            }
+                            @if (entry.EntryTags.Count > 5)
+                            {
+                                <span class="more-tags">+@(entry.EntryTags.Count - 5) more</span>
+                            }
+                        </div>
+                    }
+                    <div class="entry-footer">
+                        <small>Created: @entry.CreatedAt.ToString("MMM d, yyyy h:mm tt")</small>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button @onclick="PreviousPage" disabled="@(currentPage == 1)" class="btn-page">
+                ◀ Previous
+            </button>
+            
+            <div class="page-numbers">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    var pageNum = i; // Capture for lambda
+                    <button @onclick="() => GoToPage(pageNum)" 
+                            class="btn-page-num @(currentPage == pageNum ? "active" : "")">
+                        @pageNum
+                    </button>
+                }
+            </div>
+
+            <button @onclick="NextPage" disabled="@(currentPage == totalPages)" class="btn-page">
+                Next ▶
+            </button>
+        </div>
+
+        <div class="page-info">
+            Page @currentPage of @totalPages
+        </div>
+    }
+</div>
+
+@code {
+    private List<JournalEntry> entries = new();
+    private int currentPage = 1;
+    private int entriesPerPage = 10;
+    private int totalEntries = 0;
+    private int totalPages = 0;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEntries();
+    }
+
+    private async Task LoadEntries()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        totalEntries = await JournalService.GetTotalCountAsync();
+        totalPages = (int)Math.Ceiling((double)totalEntries / entriesPerPage);
+        
+        // Ensure current page is valid
+        if (currentPage > totalPages && totalPages > 0)
+            currentPage = totalPages;
+        if (currentPage < 1)
+            currentPage = 1;
+
+        entries = await JournalService.GetPagedEntriesAsync(currentPage, entriesPerPage);
+        
+        isLoading = false;
+        StateHasChanged();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            await LoadEntries();
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            await LoadEntries();
+        }
+    }
+
+    private async Task GoToPage(int page)
+    {
+        if (page >= 1 && page <= totalPages)
+        {
+            currentPage = page;
+            await LoadEntries();
+        }
+    }
+
+    private void ViewEntry(int id)
+    {
+        Navigation.NavigateTo($"/entry/{id}");
+    }
+
+    private string GetMoodClass(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => "positive",
+            MoodCategory.Neutral => "neutral",
+            MoodCategory.Negative => "negative",
+            _ => "neutral"
+        };
+    }
+}

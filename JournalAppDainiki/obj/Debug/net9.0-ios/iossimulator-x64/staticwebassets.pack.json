@@ -1,0 +1,49 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\obj\\Debug\\net9.0-ios\\iossimulator-x64\\scopedcss\\bundle\\JournalAppDainiki.styles.css",
+      "PackagePath": "staticwebassets\\JournalAppDainiki.styles.css"
+    },
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\wwwroot\\css\\app.css",
+      "PackagePath": "staticwebassets\\css\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "C:\\Users\\ACER\\OneDrive\\Desktop\\JournalApp-Dainiki\\JournalAppDainiki\\wwwroot\\js\\app.js",
+      "PackagePath": "staticwebassets\\js\\app.js"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-ios\\iossimulator-x64\\staticwebassets\\msbuild.JournalAppDainiki.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-ios\\iossimulator-x64\\staticwebassets\\msbuild.JournalAppDainiki.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-ios\\iossimulator-x64\\staticwebassets\\msbuild.build.JournalAppDainiki.props",
+      "PackagePath": "build\\JournalAppDainiki.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-ios\\iossimulator-x64\\staticwebassets\\msbuild.buildMultiTargeting.JournalAppDainiki.props",
+      "PackagePath": "buildMultiTargeting\\JournalAppDainiki.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-ios\\iossimulator-x64\\staticwebassets\\msbuild.buildTransitive.JournalAppDainiki.props",
+      "PackagePath": "buildTransitive\\JournalAppDainiki.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

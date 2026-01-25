@@ -1,5 +1,176 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
+@using JournalAppDainiki.Services
+@using JournalAppDainiki.Data.Models
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
 
-Welcome to your new app.
+@inject JournalService JournalService
+@inject StreakService StreakService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="home-container">
+    <div class="header">
+        <h1>📔 Today's Journal</h1>
+        <p class="date">@DateTime.Today.ToString("dddd, MMMM d, yyyy")</p>
+    </div>
+
+    @if (streakStats != null)
+    {
+        <div class="streak-banner">
+            <div class="streak-item">
+                <span class="streak-icon">🔥</span>
+                <div>
+                    <span class="streak-value">@streakStats.CurrentStreak</span>
+                    <span class="streak-label">Day Streak</span>
+                </div>
+            </div>
+
+            <div class="streak-item">
+                <span class="streak-icon">🏆</span>
+                <div>
+                    <span class="streak-value">@streakStats.LongestStreak</span>
+                    <span class="streak-label">Best Streak</span>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (hasEntry && todayEntry != null)
+    {
+        <div class="entry-view">
+            <div class="entry-header">
+                <h2>@todayEntry.Title</h2>
+                <div class="entry-actions">
+                    <button class="btn-edit" @onclick="EditEntry">✏️ Edit</button>
+                    <button class="btn-delete" @onclick="DeleteEntry">🗑️ Delete</button>
+                </div>
+            </div>
+
+            <div class="entry-meta">
+                <div class="mood-display">
+                    <strong>Mood:</strong>
+                    <span class="mood-badge @GetMoodClass(todayEntry.MoodCategory)">
+                        @todayEntry.PrimaryMood
+                    </span>
+                </div>
+
+                @if (todayEntry.EntryTags != null && todayEntry.EntryTags.Any())
+                {
+                    <div class="tags-display">
+                        <strong>Tags:</strong>
+                        @foreach (var tag in todayEntry.EntryTags)
+                        {
+                            <span class="tag">🏷️ @tag.Tag.Name</span>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(todayEntry.Category))
+                {
+                    <div class="category-display">
+                        <strong>Category:</strong> @todayEntry.Category
+                    </div>
+                }
+            </div>
+
+            <div class="entry-content">
+                <p>@todayEntry.Content</p>
+            </div>
+
+            <div class="entry-footer">
+                <small>
+                    📝 @todayEntry.WordCount words |
+                    Created: @todayEntry.CreatedAt.ToString("hh:mm tt")
+                    @if (todayEntry.UpdatedAt > todayEntry.CreatedAt)
+                    {
+                        <span> | Updated: @todayEntry.UpdatedAt.ToString("hh:mm tt")</span>
+                    }
+                </small>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="no-entry">
+            <div class="no-entry-icon">✍️</div>
+            <h3>You haven't written today</h3>
+            <p>Start journaling to maintain your streak!</p>
+            <button class="btn-create" @onclick="CreateNewEntry">
+                📝 Write Today's Entry
+            </button>
+        </div>
+    }
+
+    <div class="quick-actions">
+        <button class="action-btn" @onclick='() => Navigation.NavigateTo("/calendar")'>📅 Calendar</button>
+        <button class="action-btn" @onclick='() => Navigation.NavigateTo("/timeline")'>📜 Timeline</button>
+        <button class="action-btn" @onclick='() => Navigation.NavigateTo("/dashboard")'>📊 Dashboard</button>
+        <button class="action-btn" @onclick='() => Navigation.NavigateTo("/search")'>🔍 Search</button>
+    </div>
+</div>
+
+@code {
+    private JournalEntry? todayEntry;
+    private bool hasEntry;
+    private StreakStats? streakStats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTodayEntry();
+        await LoadStreakStats();
+    }
+
+    private async Task LoadTodayEntry()
+    {
+        todayEntry = await JournalService.GetTodayEntryAsync();
+        hasEntry = todayEntry != null;
+    }
+
+    private async Task LoadStreakStats()
+    {
+        streakStats = await StreakService.GetStreakStatsAsync();
+    }
+
+    private void CreateNewEntry()
+    {
+        Navigation.NavigateTo("/entry");
+    }
+
+    private void EditEntry()
+    {
+        if (todayEntry != null)
+        {
+            Navigation.NavigateTo($"/entry/{todayEntry.Id}");
+        }
+    }
+
+    private async Task DeleteEntry()
+    {
+        if (todayEntry == null) return;
+
+        var confirmed = await JSRuntime.InvokeAsync<bool>(
+            "confirm",
+            "Are you sure you want to delete today's entry?"
+        );
+
+        if (confirmed)
+        {
+            await JournalService.DeleteEntryAsync(todayEntry.Id);
+            await LoadTodayEntry();
+            await LoadStreakStats();
+        }
+    }
+
+    private string GetMoodClass(MoodCategory category)
+    {
+        return category switch
+        {
+            MoodCategory.Positive => "positive",
+            MoodCategory.Neutral => "neutral",
+            MoodCategory.Negative => "negative",
+            _ => "neutral"
+        };
+    }
+}
