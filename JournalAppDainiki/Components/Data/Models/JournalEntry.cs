@@ -10,8 +10,15 @@ namespace JournalAppDainiki.Data.Models
         [Key]
         public int Id { get; set; }
 
+        // Legacy column retained for schema compatibility; keep in sync with EntryDate.
+        [Column("Date")]
+        public DateTime LegacyDate { get; set; } = DateTime.Today;
+
         [Required]
-        public DateTime Date { get; set; } // Only date part matters (one entry per day)
+        public DateTime EntryDateTime { get; set; } = DateTime.Now; // Full timestamp
+
+        [Required]
+        public DateTime EntryDate { get; set; } = DateTime.Today; // Date-only value for grouping
 
         [Required]
         public string Title { get; set; } = string.Empty;
@@ -43,8 +50,8 @@ namespace JournalAppDainiki.Data.Models
         public List<EntryTag> EntryTags { get; set; } = new List<EntryTag>();
 
         [NotMapped]
-        public int WordCount => string.IsNullOrWhiteSpace(Content) 
-            ? 0 
+        public int WordCount => string.IsNullOrWhiteSpace(Content)
+            ? 0
             : Content.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
     }
 

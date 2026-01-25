@@ -70,65 +70,87 @@ namespace JournalAppDainiki.Services
                         .PaddingVertical(1, Unit.Centimetre)
                         .Column(column =>
                         {
-                            foreach (var entry in entries.OrderBy(e => e.Date))
+                            var groupedEntries = entries
+                                .OrderBy(e => e.EntryDateTime)
+                                .GroupBy(e => e.EntryDate)
+                                .OrderBy(g => g.Key);
+
+                            foreach (var group in groupedEntries)
                             {
-                                // Entry Date Header
+                                // Date Header
                                 column.Item().PaddingTop(0.5f, Unit.Centimetre)
                                     .BorderBottom(1).BorderColor(QuestColors.Grey.Lighten2)
                                     .PaddingBottom(5)
-                                    .Text(entry.Date.ToString("dddd, MMMM d, yyyy"))
+                                    .Text(group.Key.ToString("dddd, MMMM d, yyyy"))
                                     .FontSize(14).SemiBold().FontColor(QuestColors.Blue.Medium);
 
-                                // Title
-                                if (!string.IsNullOrWhiteSpace(entry.Title))
+                                foreach (var entry in group.OrderBy(e => e.EntryDateTime))
                                 {
-                                    column.Item().PaddingTop(10)
-                                        .Text(entry.Title)
-                                        .FontSize(13).SemiBold();
-                                }
-
-                                // Mood
-                                column.Item().PaddingTop(8)
-                                    .Row(row =>
+                                    // Title
+                                    if (!string.IsNullOrWhiteSpace(entry.Title))
                                     {
-                                        row.AutoItem().Text("Mood: ").FontSize(10).FontColor(QuestColors.Grey.Darken1);
-                                        row.AutoItem().Text($"{MoodConstants.GetMoodEmoji(entry.MoodCategory)} {entry.PrimaryMood}").FontSize(10);
-                                        
-                                        if (!string.IsNullOrWhiteSpace(entry.SecondaryMood1))
-                                        {
-                                            row.AutoItem().PaddingLeft(10).Text($", {entry.SecondaryMood1}").FontSize(10);
-                                        }
-                                        
-                                        if (!string.IsNullOrWhiteSpace(entry.SecondaryMood2))
-                                        {
-                                            row.AutoItem().Text($", {entry.SecondaryMood2}").FontSize(10);
-                                        }
-                                    });
+                                        column.Item().PaddingTop(10)
+                                            .Text(entry.Title)
+                                            .FontSize(13).SemiBold();
+                                    }
 
-                                // Tags
-                                if (entry.EntryTags.Any())
-                                {
-                                    column.Item().PaddingTop(5)
+                                    // Time
+                                    column.Item().PaddingTop(6)
                                         .Row(row =>
                                         {
-                                            row.AutoItem().Text("Tags: ").FontSize(10).FontColor(QuestColors.Grey.Darken1);
-                                            row.AutoItem().Text(string.Join(", ", entry.EntryTags.Select(et => et.Tag.Name))).FontSize(10);
+                                            row.AutoItem().Text("Time: ").FontSize(10).FontColor(QuestColors.Grey.Darken1);
+                                            row.AutoItem().Text(entry.EntryDateTime.ToString("h:mm tt")).FontSize(10);
                                         });
+
+                                    // Mood
+                                    column.Item().PaddingTop(6)
+                                        .Row(row =>
+                                        {
+                                            row.AutoItem().Text("Mood: ").FontSize(10).FontColor(QuestColors.Grey.Darken1);
+                                            row.AutoItem().Text($"{MoodConstants.GetMoodEmoji(entry.MoodCategory)} {entry.PrimaryMood}").FontSize(10);
+
+                                            if (!string.IsNullOrWhiteSpace(entry.SecondaryMood1))
+                                            {
+                                                row.AutoItem().PaddingLeft(10).Text($", {entry.SecondaryMood1}").FontSize(10);
+                                            }
+
+                                            if (!string.IsNullOrWhiteSpace(entry.SecondaryMood2))
+                                            {
+                                                row.AutoItem().Text($", {entry.SecondaryMood2}").FontSize(10);
+                                            }
+                                        });
+
+                                    // Tags
+                                    if (entry.EntryTags.Any())
+                                    {
+                                        column.Item().PaddingTop(5)
+                                            .Row(row =>
+                                            {
+                                                row.AutoItem().Text("Tags: ").FontSize(10).FontColor(QuestColors.Grey.Darken1);
+                                                row.AutoItem().Text(string.Join(", ", entry.EntryTags.Select(et => et.Tag.Name))).FontSize(10);
+                                            });
+                                    }
+
+                                    // Content
+                                    column.Item().PaddingTop(10)
+                                        .Text(ConvertMarkdownToPlainText(entry.Content))
+                                        .FontSize(11).LineHeight(1.5f);
+
+                                    var metadata = $"Word Count: {entry.WordCount} | Created: {entry.CreatedAt:g}";
+                                    if (entry.UpdatedAt > entry.CreatedAt)
+                                    {
+                                        metadata += $" | Updated: {entry.UpdatedAt:g}";
+                                    }
+
+                                    // Metadata
+                                    column.Item().PaddingTop(10)
+                                        .Text(metadata)
+                                        .FontSize(9).Italic().FontColor(QuestColors.Grey.Darken1);
+
+                                    // Separator
+                                    column.Item().PaddingTop(15)
+                                        .LineHorizontal(0.5f);
                                 }
-
-                                // Content
-                                column.Item().PaddingTop(10)
-                                    .Text(ConvertMarkdownToPlainText(entry.Content))
-                                    .FontSize(11).LineHeight(1.5f);
-
-                                // Metadata
-                                column.Item().PaddingTop(10)
-                                    .Text($"Word Count: {entry.WordCount} | Created: {entry.CreatedAt:g}")
-                                    .FontSize(9).Italic().FontColor(QuestColors.Grey.Darken1);
-
-                                // Separator
-                                column.Item().PaddingTop(15)
-                                    .LineHorizontal(0.5f);
                             }
                         });
 

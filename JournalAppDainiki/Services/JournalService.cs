@@ -19,14 +19,14 @@ namespace JournalAppDainiki.Services
             _streakService = streakService;
         }
 
-        // Get today's entry
-        public async Task<JournalEntry?> GetTodayEntryAsync()
+        // Get today's entries
+        public async Task<List<JournalEntry>> GetTodayEntriesAsync()
         {
             return await _journalRepo.GetByDateAsync(DateTime.Today);
         }
 
-        // Get entry by date
-        public async Task<JournalEntry?> GetEntryByDateAsync(DateTime date)
+        // Get entries by date
+        public async Task<List<JournalEntry>> GetEntriesByDateAsync(DateTime date)
         {
             return await _journalRepo.GetByDateAsync(date);
         }
@@ -37,17 +37,22 @@ namespace JournalAppDainiki.Services
             return await _journalRepo.GetByIdAsync(id);
         }
 
+        // Get entry by date
+        public async Task<JournalEntry?> GetEntryByDateAsync(DateTime date)
+        {
+            var entries = await _journalRepo.GetByDateAsync(date);
+            return entries.FirstOrDefault();
+        }
+
         // Create new entry
         public async Task<JournalEntry> CreateEntryAsync(JournalEntry entry, List<string> tagNames)
         {
-            // Ensure date is today or specified date
-            entry.Date = entry.Date.Date;
-            
-            // Check if entry already exists for this date
-            var existing = await _journalRepo.ExistsForDateAsync(entry.Date);
-            if (existing)
+            NormalizeEntryDates(entry);
+
+            var existingEntries = await _journalRepo.GetByDateAsync(entry.EntryDate);
+            if (existingEntries.Any())
             {
-                throw new InvalidOperationException($"An entry already exists for {entry.Date:yyyy-MM-dd}");
+                throw new InvalidOperationException("Limit for selected date. Edit the existing entry.");
             }
 
             // Set mood category based on primary mood
@@ -68,6 +73,14 @@ namespace JournalAppDainiki.Services
         // Update existing entry
         public async Task<JournalEntry> UpdateEntryAsync(JournalEntry entry, List<string> tagNames)
         {
+            NormalizeEntryDates(entry);
+
+            var conflicts = await _journalRepo.GetByDateAsync(entry.EntryDate);
+            if (conflicts.Any(e => e.Id != entry.Id))
+            {
+                throw new InvalidOperationException("Limit for selected date. Edit the existing entry.");
+            }
+
             // Update mood category
             entry.MoodCategory = MoodConstants.GetMoodCategory(entry.PrimaryMood);
 
@@ -143,6 +156,23 @@ namespace JournalAppDainiki.Services
                     Tag = tag
                 });
             }
+        }
+
+        private static void NormalizeEntryDates(JournalEntry entry)
+        {
+            if (entry.EntryDateTime == default)
+            {
+                entry.EntryDateTime = DateTime.Now;
+            }
+
+            if (entry.EntryDate == default)
+            {
+                entry.EntryDate = entry.EntryDateTime.Date;
+            }
+
+            entry.EntryDate = entry.EntryDate.Date;
+            entry.EntryDateTime = entry.EntryDate.Date.Add(entry.EntryDateTime.TimeOfDay);
+            entry.LegacyDate = entry.EntryDate;
         }
     }
 }

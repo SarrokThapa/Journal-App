@@ -32,6 +32,17 @@
     animation: home-rise-b-11mc0ep4dg 600ms ease-out both;
 }
 
+.header-actions[b-11mc0ep4dg] {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.header-actions .btn-create[b-11mc0ep4dg] {
+    padding: 0.75rem 1.6rem;
+    font-size: 1rem;
+}
+
 .header h1[b-11mc0ep4dg] {
     font-size: clamp(2.2rem, 3vw, 3.1rem);
     color: var(--text-primary);
@@ -124,8 +135,40 @@
     color: var(--text-secondary);
 }
 
-/* Entry View */
-.entry-view[b-11mc0ep4dg] {
+/* Entry Cards */
+.entries-section[b-11mc0ep4dg] {
+    margin-bottom: 2rem;
+}
+
+.entries-header[b-11mc0ep4dg] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.entries-header h2[b-11mc0ep4dg] {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+}
+
+.entries-count[b-11mc0ep4dg] {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.entries-list[b-11mc0ep4dg] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.entry-view[b-11mc0ep4dg],
+.entry-card[b-11mc0ep4dg] {
     background: var(--home-surface);
     padding: 2rem;
     border-radius: 18px;
@@ -139,12 +182,14 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.entry-view:hover[b-11mc0ep4dg] {
+.entry-view:hover[b-11mc0ep4dg],
+.entry-card:hover[b-11mc0ep4dg] {
     transform: translateY(-2px);
     box-shadow: var(--hover-shadow);
 }
 
-.entry-view[b-11mc0ep4dg]::before {
+.entry-view[b-11mc0ep4dg]::before,
+.entry-card[b-11mc0ep4dg]::before {
     content: "";
     position: absolute;
     left: 0;
@@ -168,6 +213,23 @@
     font-size: 1.7rem;
     color: var(--text-primary);
     margin: 0;
+    font-weight: 600;
+}
+
+.entry-meta-line[b-11mc0ep4dg] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.meta-chip[b-11mc0ep4dg] {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--home-outline);
+    background: var(--home-surface-alt);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
     font-weight: 600;
 }
 

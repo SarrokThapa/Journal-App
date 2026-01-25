@@ -45,6 +45,40 @@
     margin-bottom: 2rem;
 }
 
+.date-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.date-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.date-info h3 {
+    margin: 0;
+    color: var(--color-text);
+}
+
+.date-count {
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.date-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 .entry-card {
     background: var(--color-surface);
     padding: 1.5rem;
@@ -65,6 +99,20 @@
     gap: 1rem;
     margin-bottom: 1rem;
     flex-wrap: wrap;
+}
+
+.entry-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.entry-time {
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
 }
 
 .entry-date {
@@ -164,6 +212,11 @@
 @media (max-width: 768px) {
     .timeline-container {
         padding: 1rem;
+    }
+
+    .date-header {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .entry-card-header {

@@ -14,6 +14,11 @@
     <div class="header">
         <h1>📔 Today's Journal</h1>
         <p class="date">@DateTime.Today.ToString("dddd, MMMM d, yyyy")</p>
+        <div class="header-actions">
+            <button class="btn-create" @onclick="CreateNewEntry">
+                @(todayEntry != null ? "Edit Today's Entry" : "Write Today's Entry")
+            </button>
+        </div>
     </div>
 
     @if (streakStats != null)
@@ -37,65 +42,73 @@
         </div>
     }
 
-    @if (hasEntry && todayEntry != null)
+    @if (todayEntry != null)
     {
-        <div class="entry-view">
-            <div class="entry-header">
-                <h2>@todayEntry.Title</h2>
-                <div class="entry-actions">
-                    <button class="btn-edit" @onclick="EditEntry">✏️ Edit</button>
-                    <button class="btn-delete" @onclick="DeleteEntry">🗑️ Delete</button>
-                </div>
+        <div class="entries-section">
+            <div class="entries-header">
+                <h2>Today's Entry</h2>
+                <span class="entries-count">1 entry</span>
             </div>
+            <div class="entries-list">
+                <article class="entry-card">
+                    <div class="entry-header">
+                        <div>
+                            <h2>@todayEntry.Title</h2>
+                            <div class="entry-meta-line">
+                                <span class="meta-chip">@todayEntry.EntryDateTime.ToString("h:mm tt")</span>
+                                <span class="meta-chip">@todayEntry.WordCount words</span>
+                                <span class="meta-chip">Created: @todayEntry.CreatedAt.ToString("MMM d, h:mm tt")</span>
+                                @if (todayEntry.UpdatedAt > todayEntry.CreatedAt)
+                                {
+                                    <span class="meta-chip">Updated: @todayEntry.UpdatedAt.ToString("MMM d, h:mm tt")</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="entry-actions">
+                            <button class="btn-edit" @onclick="() => EditEntry(todayEntry.Id)">✏️ Edit</button>
+                            <button class="btn-delete" @onclick="() => DeleteEntry(todayEntry.Id)">🗑️ Delete</button>
+                        </div>
+                    </div>
 
-            <div class="entry-meta">
-                <div class="mood-display">
-                    <strong>Mood:</strong>
-                    <span class="mood-badge @GetMoodClass(todayEntry.MoodCategory)">
-                        @todayEntry.PrimaryMood
-                    </span>
-                </div>
+                    <div class="entry-meta">
+                        <div class="mood-display">
+                            <strong>Mood:</strong>
+                            <span class="mood-badge @GetMoodClass(todayEntry.MoodCategory)">
+                                @MoodConstants.GetMoodEmoji(todayEntry.MoodCategory) @todayEntry.PrimaryMood
+                            </span>
+                        </div>
 
-                @if (todayEntry.EntryTags != null && todayEntry.EntryTags.Any())
-                {
-                    <div class="tags-display">
-                        <strong>Tags:</strong>
-                        @foreach (var tag in todayEntry.EntryTags)
+                        @if (todayEntry.EntryTags != null && todayEntry.EntryTags.Any())
                         {
-                            <span class="tag">🏷️ @tag.Tag.Name</span>
+                            <div class="tags-display">
+                                <strong>Tags:</strong>
+                                @foreach (var tag in todayEntry.EntryTags)
+                                {
+                                    <span class="tag">🏷️ @tag.Tag.Name</span>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(todayEntry.Category))
+                        {
+                            <div class="category-display">
+                                <strong>Category:</strong>
+                                <span class="category-chip">@todayEntry.Category</span>
+                            </div>
                         }
                     </div>
-                }
 
-                @if (!string.IsNullOrWhiteSpace(todayEntry.Category))
-                {
-                    <div class="category-display">
-                        <strong>Category:</strong>
-                        <span class="category-chip">@todayEntry.Category</span>
+                    <div class="entry-content">
+                        @if (todayEntry.IsMarkdown)
+                        {
+                            @((MarkupString)Markdig.Markdown.ToHtml(todayEntry.Content))
+                        }
+                        else
+                        {
+                            <p>@todayEntry.Content</p>
+                        }
                     </div>
-                }
-            </div>
-
-            <div class="entry-content">
-                @if (todayEntry.IsMarkdown)
-                {
-                    @((MarkupString)Markdig.Markdown.ToHtml(todayEntry.Content))
-                }
-                else
-                {
-                    <p>@todayEntry.Content</p>
-                }
-            </div>
-
-            <div class="entry-footer">
-                <small>
-                    📝 @todayEntry.WordCount words |
-                    Created: @todayEntry.CreatedAt.ToString("hh:mm tt")
-                    @if (todayEntry.UpdatedAt > todayEntry.CreatedAt)
-                    {
-                        <span> | Updated: @todayEntry.UpdatedAt.ToString("hh:mm tt")</span>
-                    }
-                </small>
+                </article>
             </div>
         </div>
     }
@@ -131,7 +144,6 @@
 
 @code {
     private JournalEntry? todayEntry;
-    private bool hasEntry;
     private StreakStats? streakStats;
 
     protected override async Task OnInitializedAsync()
@@ -142,8 +154,10 @@
 
     private async Task LoadTodayEntry()
     {
-        todayEntry = await JournalService.GetTodayEntryAsync();
-        hasEntry = todayEntry != null;
+        var entries = await JournalService.GetTodayEntriesAsync();
+        todayEntry = entries
+            .OrderByDescending(entry => entry.EntryDateTime)
+            .FirstOrDefault();
     }
 
     private async Task LoadStreakStats()
@@ -151,31 +165,39 @@
         streakStats = await StreakService.GetStreakStatsAsync();
     }
 
-    private void CreateNewEntry()
+    private async Task CreateNewEntry()
     {
+        var existingEntry = todayEntry ?? await JournalService.GetEntryByDateAsync(DateTime.Today);
+        if (existingEntry != null)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Limit for today. You can edit today's entry.");
+            Navigation.NavigateTo($"/entry/{existingEntry.Id}");
+            return;
+        }
+
         Navigation.NavigateTo("/entry");
     }
 
-    private void EditEntry()
+    private void EditEntry(int id)
     {
-        if (todayEntry != null)
-        {
-            Navigation.NavigateTo($"/entry/{todayEntry.Id}");
-        }
+        Navigation.NavigateTo($"/entry/{id}");
     }
 
-    private async Task DeleteEntry()
+    private async Task DeleteEntry(int id)
     {
-        if (todayEntry == null) return;
+        var entry = todayEntry?.Id == id ? todayEntry : null;
+        var label = entry != null
+            ? $"the entry from {entry.EntryDateTime:h:mm tt}"
+            : "this entry";
 
         var confirmed = await JSRuntime.InvokeAsync<bool>(
             "confirm",
-            "Are you sure you want to delete today's entry?"
+            $"Are you sure you want to delete {label}?"
         );
 
         if (confirmed)
         {
-            await JournalService.DeleteEntryAsync(todayEntry.Id);
+            await JournalService.DeleteEntryAsync(id);
             await LoadTodayEntry();
             await LoadStreakStats();
         }

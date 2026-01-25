@@ -83,8 +83,8 @@ namespace JournalAppDainiki.Services
             if (startDate.HasValue && endDate.HasValue)
             {
                 entries = entries
-                    .Where(e => e.Date.Date >= startDate.Value.Date && 
-                               e.Date.Date <= endDate.Value.Date)
+                    .Where(e => e.EntryDate >= startDate.Value.Date &&
+                               e.EntryDate <= endDate.Value.Date)
                     .ToList();
             }
 
@@ -114,7 +114,7 @@ namespace JournalAppDainiki.Services
                     .ToList();
             }
 
-            return entries.OrderByDescending(e => e.Date).ToList();
+            return entries.OrderByDescending(e => e.EntryDateTime).ToList();
         }
     }
 }

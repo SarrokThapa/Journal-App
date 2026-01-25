@@ -101,6 +101,7 @@
                                         <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
                                             @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
                                         </span>
+                                        <span class="meta-chip">@entry.EntryDateTime.ToString("h:mm tt")</span>
                                         <span class="meta-chip">@entry.WordCount words</span>
                                     </div>
                                 </div>
@@ -168,8 +169,8 @@
         // Load entries for this month
         monthEntries = await JournalService.GetAllEntriesAsync();
         monthEntries = monthEntries.Where(e => 
-            e.Date.Year == currentMonth.Year && 
-            e.Date.Month == currentMonth.Month
+            e.EntryDate.Year == currentMonth.Year &&
+            e.EntryDate.Month == currentMonth.Month
         ).ToList();
     }
 
@@ -201,7 +202,8 @@
 
         selectedDate = date.Date;
         selectedEntries = monthEntries
-            .Where(e => e.Date.Date == date.Date)
+            .Where(e => e.EntryDate == date.Date)
+            .OrderByDescending(e => e.EntryDateTime)
             .ToList();
     }
 
@@ -242,12 +244,12 @@
 
     private bool HasEntry(DateTime day)
     {
-        return monthEntries.Any(e => e.Date.Date == day.Date);
+        return monthEntries.Any(e => e.EntryDate == day.Date);
     }
 
     private string GetMoodClass(DateTime day)
     {
-        var entry = monthEntries.FirstOrDefault(e => e.Date.Date == day.Date);
+        var entry = monthEntries.FirstOrDefault(e => e.EntryDate == day.Date);
         return GetMoodClass(entry?.MoodCategory ?? MoodCategory.Neutral);
     }
 
@@ -264,7 +266,7 @@
 
     private string GetMoodEmoji(DateTime day)
     {
-        var entry = monthEntries.FirstOrDefault(e => e.Date.Date == day.Date);
+        var entry = monthEntries.FirstOrDefault(e => e.EntryDate == day.Date);
         return entry != null ? MoodConstants.GetMoodEmoji(entry.MoodCategory) : "";
     }
 }

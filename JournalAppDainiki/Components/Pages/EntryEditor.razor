@@ -15,8 +15,11 @@
     <div class="editor-form">
         <!-- Date Selector -->
         <div class="form-group">
-            <label>📅 Date</label>
-            <input type="date" @bind="entryDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <label>📅 Date & Time</label>
+            <div class="date-time-row">
+                <input type="date" @bind="entryDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <input type="time" @bind="entryTime" @bind:format="HH:mm" class="form-control" />
+            </div>
         </div>
 
         <!-- Title -->
@@ -191,6 +194,7 @@
     
     private ElementReference contentTextArea;
     private DateTime entryDate = DateTime.Today;
+    private TimeOnly? entryTime = TimeOnly.FromDateTime(DateTime.Now);
     private string title = "";
     private string content = "";
     private string primaryMood = "";
@@ -215,7 +219,9 @@
         var entry = await JournalService.GetEntryByIdAsync(EntryId!.Value);
         if (entry != null)
         {
-            entryDate = entry.Date;
+            var entryDateTime = entry.EntryDateTime == default ? entry.CreatedAt : entry.EntryDateTime;
+            entryDate = entryDateTime.Date;
+            entryTime = TimeOnly.FromDateTime(entryDateTime);
             title = entry.Title;
             content = entry.Content;
             primaryMood = entry.PrimaryMood;
@@ -233,13 +239,25 @@
 
         try
         {
+            var timeOfDay = ResolveEntryTime();
+            var entryDateTime = entryDate.Date.Add(timeOfDay);
+
             if (IsEditMode && EntryId.HasValue)
             {
                 // Update existing entry
                 var entry = await JournalService.GetEntryByIdAsync(EntryId.Value);
                 if (entry != null)
                 {
-                    entry.Date = entryDate;
+                    var conflict = await JournalService.GetEntryByDateAsync(entryDate);
+                    if (conflict != null && conflict.Id != entry.Id)
+                    {
+                        await JSRuntime.InvokeVoidAsync("alert", GetLimitMessage());
+                        Navigation.NavigateTo($"/entry/{conflict.Id}");
+                        return;
+                    }
+
+                    entry.EntryDateTime = entryDateTime;
+                    entry.EntryDate = entryDate.Date;
                     entry.Title = title;
                     entry.Content = content;
                     entry.PrimaryMood = primaryMood;
@@ -254,9 +272,18 @@
             else
             {
                 // Create new entry
+                var existingEntry = await JournalService.GetEntryByDateAsync(entryDate);
+                if (existingEntry != null)
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", GetLimitMessage());
+                    Navigation.NavigateTo($"/entry/{existingEntry.Id}");
+                    return;
+                }
+
                 var entry = new JournalEntry
                 {
-                    Date = entryDate,
+                    EntryDateTime = entryDateTime,
+                    EntryDate = entryDate.Date,
                     Title = title,
                     Content = content,
                     PrimaryMood = primaryMood,
@@ -322,7 +349,7 @@
         selectedTags.Remove(tag);
     }
 
-    private async Task HandleTagKeyPress(KeyboardEventArgs e)
+    private void HandleTagKeyPress(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
         {
@@ -340,5 +367,17 @@
         if (string.IsNullOrWhiteSpace(content))
             return 0;
         return content.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
+    }
+
+    private TimeSpan ResolveEntryTime()
+    {
+        return entryTime?.ToTimeSpan() ?? DateTime.Now.TimeOfDay;
+    }
+
+    private string GetLimitMessage()
+    {
+        return entryDate.Date == DateTime.Today
+            ? "Limit for today. You can edit today's entry."
+            : "Limit for selected date. Edit the existing entry.";
     }
 }

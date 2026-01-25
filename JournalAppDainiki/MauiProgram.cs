@@ -36,6 +36,7 @@ namespace JournalAppDainiki
             builder.Services.AddScoped<SecurityService>();
             builder.Services.AddScoped<ThemeService>();
             builder.Services.AddScoped<SearchService>();
+            builder.Services.AddScoped<DatabaseMigrationService>();
 
             // Register Blazor components
             builder.Services.AddMauiBlazorWebView();
@@ -52,6 +53,8 @@ namespace JournalAppDainiki
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 db.Database.EnsureCreated(); // Creates database if it doesn't exist
+                var migrator = scope.ServiceProvider.GetRequiredService<DatabaseMigrationService>();
+                migrator.ApplyAsync().GetAwaiter().GetResult();
             }
 
             return app;

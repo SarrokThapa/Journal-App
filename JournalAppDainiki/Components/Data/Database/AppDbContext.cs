@@ -32,9 +32,9 @@ namespace JournalAppDainiki.Data.Database
                 .WithMany(t => t.EntryTags)
                 .HasForeignKey(et => et.TagId);
 
-            // Ensure only one entry per day
+            // Index for fast date grouping/filtering
             modelBuilder.Entity<JournalEntry>()
-                .HasIndex(e => e.Date)
+                .HasIndex(e => e.EntryDate)
                 .IsUnique();
 
             // Seed pre-built tags

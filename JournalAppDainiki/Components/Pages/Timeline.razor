@@ -39,52 +39,71 @@
     else
     {
         <div class="entries-list">
-            @foreach (var entry in entries)
+            @foreach (var group in entries
+                .GroupBy(entry => entry.EntryDate)
+                .OrderByDescending(group => group.Key))
             {
-                <div class="entry-card" @onclick="() => ViewEntry(entry.Id)">
-                    <div class="entry-card-header">
+                var groupCount = group.Count();
+                <div class="date-group">
+                    <div class="date-header">
                         <div class="entry-date">
-                            <div class="date-day">@entry.Date.Day</div>
-                            <div class="date-month">@entry.Date.ToString("MMM")</div>
-                            <div class="date-year">@entry.Date.Year</div>
+                            <div class="date-day">@group.Key.Day</div>
+                            <div class="date-month">@group.Key.ToString("MMM")</div>
+                            <div class="date-year">@group.Key.Year</div>
                         </div>
-                        <div class="entry-info">
-                            <h3>@entry.Title</h3>
-                            <div class="entry-meta">
-                                <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
-                                    @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
-                                </span>
+                        <div class="date-info">
+                            <h3>@group.Key.ToString("dddd, MMMM d, yyyy")</h3>
+                            <span class="date-count">@groupCount @(groupCount == 1 ? "entry" : "entries")</span>
+                        </div>
+                    </div>
+                    <div class="date-entries">
+                        @foreach (var entry in group.OrderByDescending(entry => entry.EntryDateTime))
+                        {
+                            <div class="entry-card" @onclick="() => ViewEntry(entry.Id)">
+                                <div class="entry-card-header">
+                                    <div class="entry-info">
+                                        <div class="entry-title-row">
+                                            <h4>@entry.Title</h4>
+                                            <span class="entry-time">@entry.EntryDateTime.ToString("h:mm tt")</span>
+                                        </div>
+                                        <div class="entry-meta">
+                                            <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
+                                                @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
+                                            </span>
+                                            @if (entry.EntryTags.Any())
+                                            {
+                                                <span class="tag-count">🏷️ @entry.EntryTags.Count tags</span>
+                                            }
+                                            <span class="word-count">📝 @entry.WordCount words</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="entry-preview">
+                                    @{
+                                        var preview = entry.Content.Length > 150
+                                            ? entry.Content.Substring(0, 150) + "..."
+                                            : entry.Content;
+                                    }
+                                    @preview
+                                </div>
                                 @if (entry.EntryTags.Any())
                                 {
-                                    <span class="tag-count">🏷️ @entry.EntryTags.Count tags</span>
+                                    <div class="entry-tags">
+                                        @foreach (var tag in entry.EntryTags.Take(5))
+                                        {
+                                            <span class="tag">@tag.Tag.Name</span>
+                                        }
+                                        @if (entry.EntryTags.Count > 5)
+                                        {
+                                            <span class="more-tags">+@(entry.EntryTags.Count - 5) more</span>
+                                        }
+                                    </div>
                                 }
-                                <span class="word-count">📝 @entry.WordCount words</span>
+                                <div class="entry-footer">
+                                    <small>Created: @entry.CreatedAt.ToString("MMM d, yyyy h:mm tt")</small>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="entry-preview">
-                        @{
-                            var preview = entry.Content.Length > 150 
-                                ? entry.Content.Substring(0, 150) + "..." 
-                                : entry.Content;
                         }
-                        @preview
-                    </div>
-                    @if (entry.EntryTags.Any())
-                    {
-                        <div class="entry-tags">
-                            @foreach (var tag in entry.EntryTags.Take(5))
-                            {
-                                <span class="tag">@tag.Tag.Name</span>
-                            }
-                            @if (entry.EntryTags.Count > 5)
-                            {
-                                <span class="more-tags">+@(entry.EntryTags.Count - 5) more</span>
-                            }
-                        </div>
-                    }
-                    <div class="entry-footer">
-                        <small>Created: @entry.CreatedAt.ToString("MMM d, yyyy h:mm tt")</small>
                     </div>
                 </div>
             }

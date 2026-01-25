@@ -91,8 +91,9 @@ namespace JournalAppDainiki.Services
                 : await _journalRepo.GetAllAsync();
 
             return entries
-                .OrderBy(e => e.Date)
-                .ToDictionary(e => e.Date, e => e.WordCount);
+                .GroupBy(e => e.EntryDate)
+                .OrderBy(g => g.Key)
+                .ToDictionary(g => g.Key, g => g.Sum(e => e.WordCount));
         }
 
         // Get average word count

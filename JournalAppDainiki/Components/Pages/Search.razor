@@ -130,7 +130,7 @@
                     <div class="result-card" @onclick="() => ViewEntry(entry.Id)">
                         <div class="result-header">
                             <h4>@entry.Title</h4>
-                            <span class="result-date">@entry.Date.ToString("MMM d, yyyy")</span>
+                            <span class="result-date">@entry.EntryDateTime.ToString("MMM d, yyyy h:mm tt")</span>
                         </div>
                         <div class="result-meta">
                             <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
@@ -197,7 +197,7 @@
         StateHasChanged();
     }
 
-    private async Task ClearFilters()
+    private void ClearFilters()
     {
         searchTerm = "";
         startDate = null;

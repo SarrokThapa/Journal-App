@@ -21,7 +21,8 @@ namespace JournalAppDainiki.Services
             if (entries.Count == 0) return 0;
 
             var sortedDates = entries
-                .Select(e => e.Date.Date)
+                .Select(e => e.EntryDate)
+                .Distinct()
                 .OrderByDescending(d => d)
                 .ToList();
 
@@ -60,7 +61,8 @@ namespace JournalAppDainiki.Services
             if (entries.Count == 0) return 0;
 
             var sortedDates = entries
-                .Select(e => e.Date.Date)
+                .Select(e => e.EntryDate)
+                .Distinct()
                 .OrderBy(d => d)
                 .ToList();
 
@@ -87,7 +89,7 @@ namespace JournalAppDainiki.Services
         public async Task<List<DateTime>> GetMissedDaysAsync(DateTime startDate, DateTime endDate)
         {
             var entries = await _journalRepo.GetByDateRangeAsync(startDate, endDate);
-            var entryDates = entries.Select(e => e.Date.Date).ToHashSet();
+            var entryDates = entries.Select(e => e.EntryDate).ToHashSet();
 
             var missedDays = new List<DateTime>();
             for (var date = startDate.Date; date <= endDate.Date; date = date.AddDays(1))
@@ -106,13 +108,14 @@ namespace JournalAppDainiki.Services
         {
             var currentStreak = await GetCurrentStreakAsync();
             var longestStreak = await GetLongestStreakAsync();
+            var latestEntryDate = await GetLatestEntryDateAsync();
 
             var settings = await _settingsRepo.GetSettingsAsync();
             if (settings != null)
             {
                 settings.CurrentStreak = currentStreak;
                 settings.LongestStreak = Math.Max(settings.LongestStreak, longestStreak);
-                settings.LastEntryDate = DateTime.Today;
+                settings.LastEntryDate = latestEntryDate;
                 await _settingsRepo.UpdateSettingsAsync(settings);
             }
         }
@@ -134,6 +137,14 @@ namespace JournalAppDainiki.Services
                 MissedDaysCount = missedDaysLastMonth.Count,
                 MissedDays = missedDaysLastMonth
             };
+        }
+
+        private async Task<DateTime?> GetLatestEntryDateAsync()
+        {
+            var entries = await _journalRepo.GetAllAsync();
+            return entries.Count == 0
+                ? null
+                : entries.Max(e => e.EntryDate);
         }
     }
 
