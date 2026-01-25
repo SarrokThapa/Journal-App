@@ -1,34 +1,33 @@
-﻿<div class="nav-menu">
-    <nav class="flex-column">
-        <div class="nav-item">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="icon">🏠</span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="calendar">
-                <span class="icon">📅</span> Calendar
-            </NavLink>
-        </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="timeline">
-                <span class="icon">📜</span> Timeline
-            </NavLink>
-        </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="search">
-                <span class="icon">🔍</span> Search
-            </NavLink>
-        </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="dashboard">
-                <span class="icon">📊</span> Dashboard
-            </NavLink>
-        </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="settings">
-                <span class="icon">⚙️</span> Settings
-            </NavLink>
-        </div>
+<header class="app-nav">
+    <div class="nav-brand">
+        <span class="nav-logo">Dainiki</span>
+        <span class="nav-tagline">Personal Journal</span>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary">
+        <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+            <span class="icon">🏠</span> Home
+        </NavLink>
+        <NavLink class="nav-link" href="calendar">
+            <span class="icon">📅</span> Calendar
+        </NavLink>
+        <NavLink class="nav-link" href="timeline">
+            <span class="icon">📜</span> Timeline
+        </NavLink>
+        <NavLink class="nav-link" href="dashboard">
+            <span class="icon">📊</span> Dashboard
+        </NavLink>
+        <NavLink class="nav-link" href="search">
+            <span class="icon">🔍</span> Search
+        </NavLink>
+        <NavLink class="nav-link" href="settings">
+            <span class="icon">⚙️</span> Settings
+        </NavLink>
     </nav>
-</div>
+
+    <button class="nav-logout" type="button" @onclick="OnLogout">Logout</button>
+</header>
+
+@code {
+    [Parameter] public EventCallback OnLogout { get; set; }
+}

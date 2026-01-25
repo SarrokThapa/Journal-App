@@ -5,83 +5,125 @@
 @inject NavigationManager Navigation
 
 <div class="calendar-container">
-    <h1>📅 Calendar View</h1>
-
-    <div class="calendar-controls">
-        <button @onclick="PreviousMonth" class="btn-nav">◀ Previous</button>
-        <h2>@currentMonth.ToString("MMMM yyyy")</h2>
-        <button @onclick="NextMonth" class="btn-nav" disabled="@IsCurrentMonth()">Next ▶</button>
+    <div class="calendar-header">
+        <h1>📅 Calendar View</h1>
+        <div class="calendar-controls">
+            <button @onclick="PreviousMonth" class="btn-nav">◀ Previous</button>
+            <h2>@currentMonth.ToString("MMMM yyyy")</h2>
+            <button @onclick="NextMonth" class="btn-nav" disabled="@IsCurrentMonth()">Next ▶</button>
+        </div>
     </div>
 
-    <div class="calendar-grid">
-        <!-- Day Headers -->
-        @foreach (var day in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
-        {
-            <div class="day-header">@day</div>
-        }
-
-        <!-- Calendar Days -->
-        @foreach (var day in calendarDays)
-        {
-            <div class="calendar-day @GetDayClass(day)" @onclick="() => SelectDate(day)">
-                <div class="day-number">@day.Day</div>
-                @if (HasEntry(day))
+    <div class="calendar-layout">
+        <section class="calendar-panel">
+            <div class="calendar-grid">
+                <!-- Day Headers -->
+                @foreach (var day in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
                 {
-                    <div class="entry-indicator @GetMoodClass(day)">
-                        @GetMoodEmoji(day)
+                    <div class="day-header">@day</div>
+                }
+
+                <!-- Calendar Days -->
+                @foreach (var day in calendarDays)
+                {
+                    <div class="calendar-day @GetDayClass(day)" @onclick="() => SelectDate(day)">
+                        <div class="day-number">@day.Day</div>
+                        @if (HasEntry(day))
+                        {
+                            <div class="entry-indicator @GetMoodClass(day)">
+                                @GetMoodEmoji(day)
+                            </div>
+                        }
                     </div>
                 }
             </div>
-        }
-    </div>
 
-    @if (selectedEntry != null)
-    {
-        <div class="entry-preview">
-            <div class="preview-header">
-                <h3>@selectedEntry.Date.ToString("MMMM d, yyyy")</h3>
-                <button @onclick="ClosePreview" class="btn-close">✕</button>
+            <!-- Legend -->
+            <div class="calendar-legend">
+                <h4>Legend:</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="indicator positive">😊</span>
+                        <span>Positive Mood</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="indicator neutral">😐</span>
+                        <span>Neutral Mood</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="indicator negative">😔</span>
+                        <span>Negative Mood</span>
+                    </div>
+                </div>
             </div>
-            <h4>@selectedEntry.Title</h4>
-            <div class="preview-meta">
-                <span class="mood-badge @GetMoodClass(selectedEntry.MoodCategory)">
-                    @MoodConstants.GetMoodEmoji(selectedEntry.MoodCategory) @selectedEntry.PrimaryMood
-                </span>
-            </div>
-            <div class="preview-content">
-                @if (selectedEntry.IsMarkdown)
-                {
-                    @((MarkupString)Markdig.Markdown.ToHtml(selectedEntry.Content.Length > 300 ? selectedEntry.Content.Substring(0, 300) + "..." : selectedEntry.Content))
-                }
-                else
-                {
-                    <p>@(selectedEntry.Content.Length > 300 ? selectedEntry.Content.Substring(0, 300) + "..." : selectedEntry.Content)</p>
-                }
-            </div>
-            <div class="preview-actions">
-                <button @onclick="() => ViewFullEntry(selectedEntry.Id)" class="btn-view">📖 View Full Entry</button>
-                <button @onclick="() => EditEntry(selectedEntry.Id)" class="btn-edit">✏️ Edit</button>
-            </div>
-        </div>
-    }
+        </section>
 
-    <!-- Legend -->
-    <div class="calendar-legend">
-        <h4>Legend:</h4>
-        <div class="legend-items">
-            <div class="legend-item">
-                <span class="indicator positive">😊</span>
-                <span>Positive Mood</span>
+        <section class="entries-panel">
+            <div class="entries-header">
+                <div>
+                    <h3>Entries for Selected Date</h3>
+                    <p class="entries-subtitle">
+                        @(selectedDate.HasValue ? selectedDate.Value.ToString("MMMM d, yyyy") : "Pick a date to see entries")
+                    </p>
+                </div>
+                @if (selectedDate.HasValue)
+                {
+                    <button class="btn-clear" @onclick="ClearSelection">Clear</button>
+                }
             </div>
-            <div class="legend-item">
-                <span class="indicator neutral">😐</span>
-                <span>Neutral Mood</span>
-            </div>
-            <div class="legend-item">
-                <span class="indicator negative">😔</span>
-                <span>Negative Mood</span>
-            </div>
-        </div>
+
+            @if (!selectedDate.HasValue)
+            {
+                <div class="entries-empty">
+                    Select a date on the calendar to view entries.
+                </div>
+            }
+            else if (!selectedEntries.Any())
+            {
+                <div class="entries-empty">
+                    No entries for this date yet.
+                </div>
+            }
+            else
+            {
+                <div class="entry-list">
+                    @foreach (var entry in selectedEntries)
+                    {
+                        var preview = entry.Content.Length > 200
+                            ? entry.Content.Substring(0, 200) + "..."
+                            : entry.Content;
+
+                        <article class="entry-card">
+                            <div class="entry-card-header">
+                                <div>
+                                    <h4>@entry.Title</h4>
+                                    <div class="entry-card-meta">
+                                        <span class="mood-badge @GetMoodClass(entry.MoodCategory)">
+                                            @MoodConstants.GetMoodEmoji(entry.MoodCategory) @entry.PrimaryMood
+                                        </span>
+                                        <span class="meta-chip">@entry.WordCount words</span>
+                                    </div>
+                                </div>
+                                <div class="entry-card-actions">
+                                    <button type="button" @onclick="() => ViewFullEntry(entry.Id)" class="btn-view">📖 View</button>
+                                    <button type="button" @onclick="() => EditEntry(entry.Id)" class="btn-edit">✏️ Edit</button>
+                                </div>
+                            </div>
+                            <div class="entry-card-preview">
+                                @if (entry.IsMarkdown)
+                                {
+                                    @((MarkupString)Markdig.Markdown.ToHtml(preview))
+                                }
+                                else
+                                {
+                                    <p>@preview</p>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
     </div>
 </div>
 
@@ -89,7 +131,8 @@
     private DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     private List<DateTime> calendarDays = new();
     private List<JournalEntry> monthEntries = new();
-    private JournalEntry? selectedEntry;
+    private DateTime? selectedDate;
+    private List<JournalEntry> selectedEntries = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -133,7 +176,7 @@
     private void PreviousMonth()
     {
         currentMonth = currentMonth.AddMonths(-1);
-        selectedEntry = null;
+        ClearSelection();
         InvokeAsync(LoadMonth);
     }
 
@@ -142,7 +185,7 @@
         if (!IsCurrentMonth())
         {
             currentMonth = currentMonth.AddMonths(1);
-            selectedEntry = null;
+            ClearSelection();
             InvokeAsync(LoadMonth);
         }
     }
@@ -152,16 +195,20 @@
         return currentMonth.Year == DateTime.Today.Year && currentMonth.Month == DateTime.Today.Month;
     }
 
-    private async Task SelectDate(DateTime date)
+    private void SelectDate(DateTime date)
     {
         if (date.Month != currentMonth.Month) return;
-        
-        selectedEntry = monthEntries.FirstOrDefault(e => e.Date.Date == date.Date);
+
+        selectedDate = date.Date;
+        selectedEntries = monthEntries
+            .Where(e => e.Date.Date == date.Date)
+            .ToList();
     }
 
-    private void ClosePreview()
+    private void ClearSelection()
     {
-        selectedEntry = null;
+        selectedDate = null;
+        selectedEntries.Clear();
     }
 
     private void ViewFullEntry(int id)
@@ -187,7 +234,7 @@
         if (HasEntry(day))
             classes.Add("has-entry");
         
-        if (selectedEntry?.Date.Date == day.Date)
+        if (selectedDate.HasValue && selectedDate.Value.Date == day.Date)
             classes.Add("selected");
 
         return string.Join(" ", classes);

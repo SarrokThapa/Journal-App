@@ -17,7 +17,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JournalAppDainiki")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+a33f79591f566601d17fb716249507fb0f60f580")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+08a517906ea5d6e1966448fe021448a013869ff7")]
 [assembly: System.Reflection.AssemblyProductAttribute("JournalAppDainiki")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JournalAppDainiki")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

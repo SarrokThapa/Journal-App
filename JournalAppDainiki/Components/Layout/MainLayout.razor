@@ -1,17 +1,270 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject SecurityService SecurityService
+@inject NavigationManager Navigation
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+@if (isLoading)
+{
+    <div class="lock-screen">
+        <div class="lock-card">
+            <div class="lock-spinner"></div>
+            <div class="lock-title">Loading...</div>
         </div>
+    </div>
+}
+else if (IsPinSetupRequired)
+{
+    <div class="lock-screen">
+        <div class="lock-card">
+            <div class="lock-header">
+                <h1>Create a PIN</h1>
+                <p>Set a 4-digit PIN to unlock your journal.</p>
+            </div>
+            <div class="lock-form">
+                <input type="password"
+                       inputmode="numeric"
+                       maxlength="4"
+                       class="lock-input"
+                       placeholder="Enter 4-digit PIN"
+                       @bind="setupPin"
+                       @onkeydown="HandleSetupKey" />
+                <input type="password"
+                       inputmode="numeric"
+                       maxlength="4"
+                       class="lock-input"
+                       placeholder="Confirm PIN"
+                       @bind="setupPinConfirm"
+                       @onkeydown="HandleSetupKey" />
+                @if (!string.IsNullOrWhiteSpace(authError))
+                {
+                    <div class="lock-error">@authError</div>
+                }
+                <button class="lock-button" @onclick="SavePinAsync" disabled="@isBusy">
+                    Save PIN
+                </button>
+            </div>
+        </div>
+    </div>
+}
+else if (IsLocked)
+{
+    <div class="lock-screen">
+        <div class="lock-card">
+            <div class="lock-header">
+                <h1>@(securityType == SecurityType.Pin ? "Enter PIN" : "Enter Password")</h1>
+                <p>Unlock your journal to continue.</p>
+            </div>
+            <div class="lock-form">
+                @if (securityType == SecurityType.Pin)
+                {
+                    <input type="password"
+                           inputmode="numeric"
+                           maxlength="4"
+                           class="lock-input"
+                           placeholder="4-digit PIN"
+                           @bind="pinInput"
+                           @onkeydown="HandleUnlockKey" />
+                }
+                else
+                {
+                    <input type="password"
+                           class="lock-input lock-input-text"
+                           placeholder="Password"
+                           @bind="passwordInput"
+                           @onkeydown="HandleUnlockKey" />
+                }
+                @if (!string.IsNullOrWhiteSpace(authError))
+                {
+                    <div class="lock-error">@authError</div>
+                }
+                <button class="lock-button" @onclick="UnlockAsync" disabled="@isBusy">
+                    Unlock
+                </button>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="app-shell">
+        <NavMenu OnLogout="HandleLogout" />
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+        <main class="app-main">
+            <article class="content">
+                @Body
+            </article>
+        </main>
+    </div>
+}
+
+@code {
+    private bool isLoading = true;
+    private bool isSecurityEnabled;
+    private SecurityType securityType = SecurityType.None;
+    private string pinInput = "";
+    private string passwordInput = "";
+    private string setupPin = "";
+    private string setupPinConfirm = "";
+    private string authError = "";
+    private bool isBusy;
+
+    private bool IsLocked => isSecurityEnabled && !SecurityService.IsAuthenticated;
+    private bool IsPinSetupRequired => !isSecurityEnabled || securityType == SecurityType.None;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSecurityAsync();
+    }
+
+    private async Task LoadSecurityAsync()
+    {
+        isLoading = true;
+        isSecurityEnabled = await SecurityService.IsSecurityEnabledAsync();
+        securityType = await SecurityService.GetSecurityTypeAsync();
+        isLoading = false;
+    }
+
+    private async Task UnlockAsync()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+        authError = "";
+
+        try
+        {
+            bool success = false;
+
+            if (securityType == SecurityType.Pin)
+            {
+                if (!IsValidPin(pinInput))
+                {
+                    authError = "PIN must be exactly 4 digits.";
+                    return;
+                }
+
+                success = await SecurityService.VerifyPinAsync(pinInput);
+                if (!success)
+                    authError = "Incorrect PIN.";
+            }
+            else if (securityType == SecurityType.Password)
+            {
+                if (string.IsNullOrWhiteSpace(passwordInput))
+                {
+                    authError = "Please enter your password.";
+                    return;
+                }
+
+                success = await SecurityService.VerifyPasswordAsync(passwordInput);
+                if (!success)
+                    authError = "Incorrect password.";
+            }
+            else
+            {
+                authError = "Security is not configured.";
+            }
+
+            if (success)
+            {
+                pinInput = "";
+                passwordInput = "";
+            }
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task SavePinAsync()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+        authError = "";
+
+        try
+        {
+            if (!IsValidPin(setupPin))
+            {
+                authError = "PIN must be exactly 4 digits.";
+                return;
+            }
+
+            if (setupPin != setupPinConfirm)
+            {
+                authError = "PIN entries do not match.";
+                return;
+            }
+
+            var saved = await SecurityService.SetPinAsync(setupPin);
+            if (!saved)
+            {
+                authError = "Failed to save PIN. Please try again.";
+                return;
+            }
+
+            await SecurityService.VerifyPinAsync(setupPin);
+            setupPin = "";
+            setupPinConfirm = "";
+            await LoadSecurityAsync();
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleUnlockKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await UnlockAsync();
+        }
+    }
+
+    private async Task HandleSetupKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SavePinAsync();
+        }
+    }
+
+    private async Task HandleLogout()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+        authError = "";
+
+        try
+        {
+            SecurityService.Logout();
+            pinInput = "";
+            passwordInput = "";
+            await LoadSecurityAsync();
+            Navigation.NavigateTo("/");
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private static bool IsValidPin(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length != 4)
+            return false;
+
+        foreach (var ch in value)
+        {
+            if (!char.IsDigit(ch))
+                return false;
+        }
+
+        return true;
+    }
+}

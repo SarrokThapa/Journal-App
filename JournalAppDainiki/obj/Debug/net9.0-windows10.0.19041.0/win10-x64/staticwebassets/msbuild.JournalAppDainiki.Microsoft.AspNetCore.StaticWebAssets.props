@@ -12,12 +12,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>s1czt8j1wk</Fingerprint>
-      <Integrity>QAvublNTbK+XYHcEAU3+0ZRBMXfZvezSCE2B/C+yXn0=</Integrity>
+      <Fingerprint>wzkilmt0yl</Fingerprint>
+      <Integrity>NKhD67fQEvj+lAxVndqTYpPsJKnKHsHaIQ2Vl/6293c=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>8733</FileLength>
-      <LastWriteTime>Sun, 25 Jan 2026 04:08:40 GMT</LastWriteTime>
+      <FileLength>11937</FileLength>
+      <LastWriteTime>Sun, 25 Jan 2026 05:16:41 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\bootstrap\bootstrap.min.css'))">
@@ -92,12 +92,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>3l7ovnt97d</Fingerprint>
-      <Integrity>Z4dgXgQyyStgK42J+3an2X3ORpe3YYzsx/EpOGIgVMM=</Integrity>
+      <Fingerprint>uuo0mvpvmu</Fingerprint>
+      <Integrity>KoDB9T/3kFuBUTgLtF85jpVN6H0Tp3ODMbjkQQYezHo=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>41360</FileLength>
-      <LastWriteTime>Sun, 25 Jan 2026 04:11:14 GMT</LastWriteTime>
+      <FileLength>53392</FileLength>
+      <LastWriteTime>Sun, 25 Jan 2026 05:20:26 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))">
@@ -112,12 +112,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>pg0p0xkh41</Fingerprint>
-      <Integrity>mXJYavMKNFpvS4dMvgaiqFdFhaeIBesLYgJCMQO3AyI=</Integrity>
+      <Fingerprint>5ibakwz10j</Fingerprint>
+      <Integrity>QyOaAAYXbvz8IGfM3slheIwQC3jLHYun+lT3NlUZXNA=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>2311</FileLength>
-      <LastWriteTime>Sat, 24 Jan 2026 16:10:50 GMT</LastWriteTime>
+      <FileLength>2186</FileLength>
+      <LastWriteTime>Sun, 25 Jan 2026 04:57:41 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))</OriginalItemSpec>
     </StaticWebAsset>
   </ItemGroup>

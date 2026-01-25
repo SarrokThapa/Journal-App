@@ -1,77 +1,142 @@
-.page {
-    position: relative;
+.app-shell {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    background: var(--color-bg);
 }
 
-main {
+.app-main {
     flex: 1;
+    padding: 2rem 1.5rem 3rem;
 }
 
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+.content {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
 }
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
-    display: flex;
-    align-items: center;
-}
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
-
-        .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-            text-decoration: underline;
-        }
-
-        .top-row ::deep a:first-child {
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
 
 @media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
+    .app-main {
+        padding: 1.25rem 1rem 2rem;
     }
-
-        .top-row ::deep a, .top-row ::deep .btn-link {
-            margin-left: 0;
-        }
 }
 
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
+.lock-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background:
+        radial-gradient(900px 420px at 15% -10%, rgba(255, 122, 89, 0.15), transparent 60%),
+        radial-gradient(800px 460px at 110% 0%, rgba(46, 196, 182, 0.15), transparent 60%),
+        var(--color-bg);
+    color: var(--color-text);
+}
+
+.lock-card {
+    width: min(420px, 100%);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.lock-header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.8rem;
+}
+
+.lock-header p {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-muted);
+}
+
+.lock-form {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.lock-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    font-size: 1.05rem;
+    text-align: center;
+    letter-spacing: 0.2rem;
+}
+
+.lock-input::placeholder {
+    color: var(--color-text-muted);
+    letter-spacing: normal;
+}
+
+.lock-input-text {
+    letter-spacing: normal;
+    text-align: left;
+}
+
+.lock-button {
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 999px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #ff7a59, #2ec4b6);
+    color: #fff;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.lock-button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--hover-shadow);
+}
+
+.lock-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.lock-error {
+    color: var(--color-danger);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+}
+
+.lock-spinner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-text);
+    margin: 0 auto 0.75rem;
+    animation: lock-spin 0.9s linear infinite;
+}
+
+.lock-title {
+    font-weight: 600;
+}
+
+@keyframes lock-spin {
+    from {
+        transform: rotate(0deg);
     }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
+    to {
+        transform: rotate(360deg);
     }
+}
 
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-        .top-row.auth ::deep a:first-child {
-            flex: 1;
-            text-align: right;
-            width: 0;
-        }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+@media (max-width: 640.98px) {
+    .lock-card {
+        padding: 1.5rem;
     }
 }

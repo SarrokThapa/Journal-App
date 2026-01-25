@@ -13,11 +13,6 @@ window.initTheme = function() {
     document.body.className = theme;
 };
 
-// Check system theme preference
-window.matchMedia = function(query) {
-    return window.matchMedia(query).matches;
-};
-
 // Markdown Editor Helpers
 window.insertMarkdown = function(textarea, before, after) {
     const start = textarea.selectionStart;

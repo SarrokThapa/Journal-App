@@ -136,6 +136,12 @@
     overflow: hidden;
     animation: home-rise 700ms ease-out both;
     animation-delay: 220ms;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.entry-view:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--hover-shadow);
 }
 
 .entry-view::before {
@@ -277,6 +283,15 @@ body.dark-theme .mood-badge.negative {
     border-radius: 999px;
     font-size: 0.85rem;
     border: 1px solid #cfe4ff;
+}
+
+.category-chip {
+    padding: 0.25rem 0.75rem;
+    background: var(--home-surface);
+    color: var(--text-primary);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    border: 1px solid var(--home-outline);
 }
 
 body.dark-theme .tag {
@@ -438,6 +453,28 @@ body.dark-theme .tag {
     .quick-actions {
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     }
+}
+
+.home-footer {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--home-outline);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: center;
+}
+
+.footer-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-sep {
+    color: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

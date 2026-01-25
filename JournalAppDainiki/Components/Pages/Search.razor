@@ -74,8 +74,15 @@
                 <!-- Tag Filter -->
                 <div class="filter-group">
                     <h4>🏷️ Tags</h4>
+                    <div class="tag-search">
+                        <input type="text"
+                               @bind="tagSearch"
+                               @bind:event="oninput"
+                               class="tag-search-input"
+                               placeholder="Search tags..." />
+                    </div>
                     <div class="tag-filters">
-                        @foreach (var tag in availableTags)
+                        @foreach (var tag in FilteredTags)
                         {
                             <button type="button"
                                     class="tag-filter-btn @(selectedTags.Contains(tag.Name) ? "selected" : "")"
@@ -158,6 +165,13 @@
     private List<JournalEntry> results = new();
     private bool isSearching = false;
     private bool hasSearched = false;
+    private string tagSearch = "";
+
+    private IEnumerable<Tag> FilteredTags =>
+        string.IsNullOrWhiteSpace(tagSearch)
+            ? availableTags
+            : availableTags.Where(tag =>
+                tag.Name.Contains(tagSearch, StringComparison.OrdinalIgnoreCase));
 
     protected override async Task OnInitializedAsync()
     {
@@ -192,6 +206,7 @@
         selectedMoods.Clear();
         selectedTags.Clear();
         results.Clear();
+        tagSearch = "";
         hasSearched = false;
     }
 

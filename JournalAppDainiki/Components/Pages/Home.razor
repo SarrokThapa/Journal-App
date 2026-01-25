@@ -70,7 +70,8 @@
                 @if (!string.IsNullOrWhiteSpace(todayEntry.Category))
                 {
                     <div class="category-display">
-                        <strong>Category:</strong> @todayEntry.Category
+                        <strong>Category:</strong>
+                        <span class="category-chip">@todayEntry.Category</span>
                     </div>
                 }
             </div>
@@ -116,6 +117,16 @@
         <button class="action-btn" @onclick='() => Navigation.NavigateTo("/dashboard")'>📊 Dashboard</button>
         <button class="action-btn" @onclick='() => Navigation.NavigateTo("/search")'>🔍 Search</button>
     </div>
+
+    <footer class="home-footer">
+        <div class="footer-content">
+            <span>Copyright 2026 Dainiki</span>
+            <span class="footer-sep">|</span>
+            <span>Privacy</span>
+            <span class="footer-sep">|</span>
+            <span>Help</span>
+        </div>
+    </footer>
 </div>
 
 @code {

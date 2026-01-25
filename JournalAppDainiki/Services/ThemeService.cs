@@ -67,7 +67,7 @@ namespace JournalAppDainiki.Services
                 {
                     ThemeMode.Dark => "dark-theme",
                     ThemeMode.Light => "light-theme",
-                    ThemeMode.System => await GetSystemThemeAsync(),
+                    ThemeMode.System => "system-theme",
                     _ => "light-theme"
                 };
 
@@ -76,20 +76,6 @@ namespace JournalAppDainiki.Services
             catch (Exception ex)
             {
                 Console.WriteLine($"Error applying theme: {ex.Message}");
-            }
-        }
-
-        // Get system theme preference
-        private async Task<string> GetSystemThemeAsync()
-        {
-            try
-            {
-                var isDark = await _jsRuntime.InvokeAsync<bool>("matchMedia", "(prefers-color-scheme: dark)");
-                return isDark ? "dark-theme" : "light-theme";
-            }
-            catch
-            {
-                return "light-theme"; // Default fallback
             }
         }
 
