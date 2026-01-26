@@ -224,6 +224,15 @@
     line-height: 1.6;
 }
 
+.search-highlight[b-vgtgxmwc43] {
+    background: rgba(251, 191, 36, 0.35);
+    background: color-mix(in srgb, var(--color-warning) 35%, transparent);
+    color: var(--color-text);
+    padding: 0 0.2rem;
+    border-radius: 0.35rem;
+    box-decoration-break: clone;
+}
+
 @media (max-width: 768px) {
     .search-container[b-vgtgxmwc43] {
         padding: 1rem;

@@ -176,6 +176,9 @@
     font-size: 0.85rem;
     transition: border-color var(--transition-base), background var(--transition-base);
     color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 .tag-btn:hover {
@@ -186,6 +189,12 @@
     background: var(--color-accent);
     color: #fff;
     border-color: var(--color-accent);
+}
+
+.tag-custom-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.75;
 }
 
 /* Content Editor */

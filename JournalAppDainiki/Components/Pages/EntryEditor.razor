@@ -114,12 +114,18 @@
             <details class="prebuilt-tags-section">
                 <summary>Choose from pre-built tags</summary>
                 <div class="prebuilt-tags">
-                    @foreach (var tag in PrebuiltTags.Tags)
+                    @foreach (var tag in availableTags
+                        .OrderByDescending(t => t.IsPrebuilt)
+                        .ThenBy(t => t.Name))
                     {
                         <button type="button" 
-                                class="tag-btn @(selectedTags.Contains(tag) ? "selected" : "")"
-                                @onclick="() => ToggleTag(tag)">
-                            @tag
+                                class="tag-btn @(selectedTags.Contains(tag.Name) ? "selected" : "")"
+                                @onclick="() => ToggleTag(tag.Name)">
+                            @tag.Name
+                            @if (!tag.IsPrebuilt)
+                            {
+                                <span class="tag-custom-label">(Custom)</span>
+                            }
                         </button>
                     }
                 </div>
@@ -208,12 +214,14 @@
     private string secondaryMood2 = "";
     private string category = "";
     private bool isMarkdown = true;
+    private List<Tag> availableTags = new();
     private List<string> selectedTags = new();
     private string newTagInput = "";
     private string errorMessage = "";
 
     protected override async Task OnInitializedAsync()
     {
+        availableTags = await TagRepository.GetAllAsync();
         if (IsEditMode && EntryId.HasValue)
         {
             await LoadEntry();
@@ -236,6 +244,13 @@
             category = entry.Category ?? "";
             isMarkdown = entry.IsMarkdown;
             selectedTags = entry.EntryTags.Select(et => et.Tag.Name).ToList();
+            foreach (var tagName in selectedTags)
+            {
+                if (!availableTags.Any(tag => tag.Name.Equals(tagName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    availableTags.Add(new Tag { Name = tagName, IsPrebuilt = false });
+                }
+            }
         }
     }
 
@@ -364,9 +379,15 @@
 
     private void AddCustomTag()
     {
-        if (!string.IsNullOrWhiteSpace(newTagInput) && !selectedTags.Contains(newTagInput))
+        var trimmed = newTagInput.Trim();
+        if (!string.IsNullOrWhiteSpace(trimmed) &&
+            !selectedTags.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
         {
-            selectedTags.Add(newTagInput.Trim());
+            selectedTags.Add(trimmed);
+            if (!availableTags.Any(t => t.Name.Equals(trimmed, StringComparison.OrdinalIgnoreCase)))
+            {
+                availableTags.Add(new Tag { Name = trimmed, IsPrebuilt = false });
+            }
             newTagInput = "";
         }
     }

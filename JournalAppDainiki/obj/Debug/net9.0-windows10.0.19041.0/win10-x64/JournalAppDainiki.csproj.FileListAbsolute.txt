@@ -784,10 +784,10 @@ C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\ne
 C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\8n507rgnw5-5ibakwz10j.gz
 C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\cao3hujg6l-wzkilmt0yl.br
 C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\8n507rgnw5-5ibakwz10j.br
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.i94nrovzv1.bundle.scp.css.gz
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.i94nrovzv1.bundle.scp.css.br
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.i94nrovzv1.bundle.scp.css
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\lpxfuhdx9l-i94nrovzv1.gz
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\9f4xc2d88b-i94nrovzv1.gz
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\lpxfuhdx9l-i94nrovzv1.br
-C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\9f4xc2d88b-i94nrovzv1.br
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.e8vlu7234s.bundle.scp.css.gz
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.e8vlu7234s.bundle.scp.css.br
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\bin\Debug\net9.0-windows10.0.19041.0\win10-x64\wwwroot\JournalAppDainiki.e8vlu7234s.bundle.scp.css
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\lpxfuhdx9l-e8vlu7234s.gz
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\9f4xc2d88b-e8vlu7234s.gz
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\lpxfuhdx9l-e8vlu7234s.br
+C:\Users\ACER\OneDrive\Desktop\JournalApp-Dainiki\JournalAppDainiki\obj\Debug\net9.0-windows10.0.19041.0\win10-x64\compressed\publish\9f4xc2d88b-e8vlu7234s.br
