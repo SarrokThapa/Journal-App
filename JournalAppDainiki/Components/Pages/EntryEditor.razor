@@ -177,6 +177,12 @@
             <button @onclick="SaveEntry" class="btn-save" disabled="@(!IsValid())">
                 💾 @(IsEditMode ? "Update Entry" : "Save Entry")
             </button>
+            @if (IsEditMode)
+            {
+                <button type="button" @onclick="DeleteEntry" class="btn-delete">
+                    🗑️ Delete Entry
+                </button>
+            }
             <button @onclick="Cancel" class="btn-cancel">Cancel</button>
         </div>
 
@@ -306,6 +312,27 @@
 
     private void Cancel()
     {
+        Navigation.NavigateTo("/");
+    }
+
+    private async Task DeleteEntry()
+    {
+        if (!IsEditMode || EntryId == null)
+        {
+            return;
+        }
+
+        var confirmed = await JSRuntime.InvokeAsync<bool>(
+            "confirm",
+            "Are you sure you want to delete this entry?"
+        );
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await JournalService.DeleteEntryAsync(EntryId.Value);
         Navigation.NavigateTo("/");
     }
 

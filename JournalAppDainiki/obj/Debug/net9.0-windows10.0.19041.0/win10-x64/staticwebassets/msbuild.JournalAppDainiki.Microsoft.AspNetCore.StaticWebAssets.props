@@ -92,12 +92,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>1v039gfbz3</Fingerprint>
-      <Integrity>4z9/d4Q2Ic/6RQR4FNDSNYgeX8a7I5XxOogJYqmEDzs=</Integrity>
+      <Fingerprint>i94nrovzv1</Fingerprint>
+      <Integrity>qn9z+RYW6rD+VxXj3G6fGUqLfRJcJPYdQ+m4JXvFs+I=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>55970</FileLength>
-      <LastWriteTime>Sun, 25 Jan 2026 06:12:32 GMT</LastWriteTime>
+      <FileLength>57419</FileLength>
+      <LastWriteTime>Mon, 26 Jan 2026 16:01:54 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))">

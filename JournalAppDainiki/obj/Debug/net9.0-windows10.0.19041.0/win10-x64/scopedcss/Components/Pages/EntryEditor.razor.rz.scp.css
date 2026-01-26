@@ -306,6 +306,20 @@
     border-color: var(--color-accent);
 }
 
+.btn-delete[b-uv7cwzttdv] {
+    padding: 0.95rem 2rem;
+    background: var(--color-danger);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-delete:hover[b-uv7cwzttdv] {
+    filter: brightness(0.96);
+}
+
 .error-message[b-uv7cwzttdv] {
     margin-top: 1rem;
     padding: 1rem;
