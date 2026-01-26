@@ -100,7 +100,13 @@
                                     </div>
                                 }
                                 <div class="entry-footer">
-                                    <small>Created: @entry.CreatedAt.ToString("MMM d, yyyy h:mm tt")</small>
+                                    <small>
+                                        Created: @entry.CreatedAt.ToString("MMM d, yyyy h:mm tt")
+                                        @if (entry.UpdatedAt > entry.CreatedAt)
+                                        {
+                                            <span> | Updated: @entry.UpdatedAt.ToString("MMM d, yyyy h:mm tt")</span>
+                                        }
+                                    </small>
                                 </div>
                             </div>
                         }
