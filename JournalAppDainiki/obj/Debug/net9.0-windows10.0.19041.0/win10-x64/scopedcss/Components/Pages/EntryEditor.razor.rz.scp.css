@@ -37,6 +37,19 @@
     color: var(--color-text);
 }
 
+.input-error[b-uv7cwzttdv] {
+    border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-danger) 25%, transparent);
+}
+
+.field-error-text[b-uv7cwzttdv] {
+    display: inline-block;
+    margin-top: 0.4rem;
+    color: var(--color-danger);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
 .date-time-row[b-uv7cwzttdv] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 180px);

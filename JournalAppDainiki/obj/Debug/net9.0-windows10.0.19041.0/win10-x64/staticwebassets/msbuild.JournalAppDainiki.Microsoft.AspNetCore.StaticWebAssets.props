@@ -92,12 +92,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>e8vlu7234s</Fingerprint>
-      <Integrity>XsvH1G7jycU1pd41n+2LhOCKz6aCNf89yJrRPRGVkS8=</Integrity>
+      <Fingerprint>g8ogefnw8w</Fingerprint>
+      <Integrity>sLgMtk/JlJ5/4Hra1SPPuwv2iLjqXv60/y0ziR4qobk=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>57876</FileLength>
-      <LastWriteTime>Mon, 26 Jan 2026 16:58:35 GMT</LastWriteTime>
+      <FileLength>58400</FileLength>
+      <LastWriteTime>Mon, 26 Jan 2026 18:22:54 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalAppDainiki.styles.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))">
@@ -112,12 +112,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>5ibakwz10j</Fingerprint>
-      <Integrity>QyOaAAYXbvz8IGfM3slheIwQC3jLHYun+lT3NlUZXNA=</Integrity>
+      <Fingerprint>l7b7z83bco</Fingerprint>
+      <Integrity>gUfRKt4Okvh9u0JKhRD1vEOf/0TDb29nk+hnkBoq0F8=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>2186</FileLength>
-      <LastWriteTime>Sun, 25 Jan 2026 04:57:41 GMT</LastWriteTime>
+      <FileLength>2623</FileLength>
+      <LastWriteTime>Mon, 26 Jan 2026 18:14:31 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\app.js'))</OriginalItemSpec>
     </StaticWebAsset>
   </ItemGroup>

@@ -25,13 +25,20 @@
         <!-- Title -->
         <div class="form-group">
             <label>📌 Title</label>
-            <input type="text" @bind="title" class="form-control" placeholder="Give your entry a title..." />
+            <input type="text"
+                   @bind="title"
+                   class="form-control @(IsTitleInvalid ? "input-error" : "")"
+                   placeholder="Give your entry a title..." />
+            @if (IsTitleInvalid)
+            {
+                <span class="field-error-text">Title is required.</span>
+            }
         </div>
 
         <!-- Mood Selection -->
         <div class="form-group">
             <label>😊 Primary Mood <span class="required">*</span></label>
-            <div class="mood-selector">
+            <div class="mood-selector @(IsMoodInvalid ? "input-error" : "")">
                 @foreach (var category in new[] { MoodCategory.Positive, MoodCategory.Neutral, MoodCategory.Negative })
                 {
                     <div class="mood-category">
@@ -49,6 +56,10 @@
                     </div>
                 }
             </div>
+            @if (IsMoodInvalid)
+            {
+                <span class="field-error-text">Select a primary mood.</span>
+            }
         </div>
 
         <!-- Secondary Moods -->
@@ -156,11 +167,15 @@
                     Markdown Mode
                 </label>
             </div>
-            <textarea @ref="contentTextArea"
-                      @bind="content" 
-                      class="form-control content-editor" 
-                      rows="15" 
+            <textarea id="entry-content"
+                      @bind="content"
+                      class="form-control content-editor @(IsContentInvalid ? "input-error" : "")"
+                      rows="15"
                       placeholder="Write your thoughts here..."></textarea>
+            @if (IsContentInvalid)
+            {
+                <span class="field-error-text">Content is required.</span>
+            }
             
             @if (isMarkdown && !string.IsNullOrWhiteSpace(content))
             {
@@ -180,7 +195,7 @@
 
         <!-- Action Buttons -->
         <div class="form-actions">
-            <button @onclick="SaveEntry" class="btn-save" disabled="@(!IsValid())">
+            <button @onclick="SaveEntry" class="btn-save">
                 💾 @(IsEditMode ? "Update Entry" : "Save Entry")
             </button>
             @if (IsEditMode)
@@ -204,7 +219,6 @@
 
     private bool IsEditMode => EntryId.HasValue;
     
-    private ElementReference contentTextArea;
     private DateTime entryDate = DateTime.Today;
     private TimeOnly? entryTime = TimeOnly.FromDateTime(DateTime.Now);
     private string title = "";
@@ -218,6 +232,7 @@
     private List<string> selectedTags = new();
     private string newTagInput = "";
     private string errorMessage = "";
+    private bool showValidation = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -257,6 +272,13 @@
     private async Task SaveEntry()
     {
         errorMessage = "";
+        showValidation = true;
+
+        if (!IsValid())
+        {
+            errorMessage = "Please fill in all required fields.";
+            return;
+        }
 
         try
         {
@@ -358,6 +380,10 @@
                !string.IsNullOrWhiteSpace(primaryMood);
     }
 
+    private bool IsTitleInvalid => showValidation && string.IsNullOrWhiteSpace(title);
+    private bool IsContentInvalid => showValidation && string.IsNullOrWhiteSpace(content);
+    private bool IsMoodInvalid => showValidation && string.IsNullOrWhiteSpace(primaryMood);
+
     private string[] GetMoodsForCategory(MoodCategory category)
     {
         return category switch
@@ -407,7 +433,7 @@
 
     private async Task InsertMarkdown(string before, string after)
     {
-        await JSRuntime.InvokeVoidAsync("insertMarkdown", contentTextArea, before, after);
+        await JSRuntime.InvokeVoidAsync("insertMarkdownById", "entry-content", before, after);
     }
 
     private int GetWordCount()

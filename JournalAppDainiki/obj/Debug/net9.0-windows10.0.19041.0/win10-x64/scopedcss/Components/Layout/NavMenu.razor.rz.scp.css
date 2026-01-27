@@ -48,6 +48,7 @@
     color: var(--color-text);
     border: 1px solid transparent;
     transition: border-color var(--transition-base), color var(--transition-base), background var(--transition-base);
+    position: relative;
 }
 
 .nav-link:hover[b-re9rk9yakv] {
@@ -58,9 +59,13 @@
 
 .nav-link.active[b-re9rk9yakv] {
     background: var(--color-surface-alt);
-    border-color: var(--color-border);
-    color: var(--color-text);
-    font-weight: 600;
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
 }
 
 .nav-logout[b-re9rk9yakv] {

@@ -32,6 +32,22 @@ window.insertMarkdown = function(textarea, before, after) {
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
 };
 
+window.insertMarkdownById = function(elementId, before, after) {
+    const textarea = document.getElementById(elementId);
+    if (!textarea) {
+        return;
+    }
+
+    if (typeof textarea.selectionStart !== 'number') {
+        textarea.value += `${before}${after}`;
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        textarea.focus();
+        return;
+    }
+
+    window.insertMarkdown(textarea, before, after);
+};
+
 // Confirm Dialog
 window.confirmDialog = function(message) {
     return confirm(message);
